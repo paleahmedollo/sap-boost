@@ -1,0 +1,891 @@
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SAP Boost">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#003087">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>SAP Boost – Ahmed Palé</title>
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#F0F2F5;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:20px}
+#app{width:100%;max-width:700px}
+.header{background:#0D2D5E;border-radius:12px;padding:14px 20px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:17px;font-weight:700;color:#fff}.logo span{color:#E07B00}
+.stats{display:flex;gap:8px}
+.stat{background:rgba(255,255,255,0.12);border-radius:8px;padding:5px 12px;text-align:center;min-width:52px}
+.stat-val{font-size:17px;font-weight:700;color:#fff}.stat-lbl{font-size:10px;color:#AACDE8}
+.card{background:#fff;border-radius:12px;padding:20px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,0.08)}
+h2{font-size:20px;font-weight:700;color:#0D2D5E;margin-bottom:6px}
+.sub{font-size:13px;color:#666;line-height:1.6;margin-bottom:16px}
+.lang-sw{display:flex;border-radius:30px;overflow:hidden;border:2px solid #1A56A0;margin:0 auto 18px;width:fit-content}
+.lb{padding:8px 24px;border:none;background:#fff;cursor:pointer;font-size:13px;font-weight:700;color:#1A56A0}
+.lb.active{background:#1A56A0;color:#fff}
+.lb:first-child{border-radius:28px 0 0 28px}.lb:last-child{border-radius:0 28px 28px 0}
+
+/* MODULE GRID */
+.mod-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:6px}
+.mod-card{background:#F4F6FA;border:1.5px solid #E0E4EC;border-radius:12px;padding:14px 10px;cursor:pointer;text-align:center;transition:all 0.15s;position:relative}
+.mod-card:hover{border-color:#1A56A0;background:#EEF4FB;transform:translateY(-2px)}
+.mod-card.locked{opacity:0.5;cursor:default}
+.mod-ico{font-size:26px;margin-bottom:6px}
+.mod-name{font-size:13px;font-weight:700;color:#0D2D5E}
+.mod-cnt{font-size:10px;color:#888;margin-top:3px}
+.mod-badge{position:absolute;top:6px;right:8px;font-size:9px;background:#E07B00;color:#fff;padding:2px 6px;border-radius:20px;font-weight:700}
+.mod-badge.new{background:#27AE60}
+
+/* SUB GRID */
+.breadcrumb{display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:13px;color:#888}
+.breadcrumb .home{color:#1A56A0;cursor:pointer;font-weight:700}
+.breadcrumb .sep{color:#ccc}
+.breadcrumb .cur{color:#0D2D5E;font-weight:700}
+.sub-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.sub-card{background:#F4F6FA;border:1.5px solid #E0E4EC;border-radius:12px;padding:14px;cursor:pointer;text-align:left;transition:all 0.15s}
+.sub-card:hover{border-color:#1A56A0;background:#EEF4FB}
+.sub-ico{font-size:20px;margin-bottom:6px}
+.sub-name{font-size:13px;font-weight:700;color:#0D2D5E}
+.sub-desc{font-size:11px;color:#888;margin-top:3px;line-height:1.4}
+.sub-cnt{font-size:10px;color:#1A56A0;font-weight:700;margin-top:5px}
+.btn-all{width:100%;padding:12px;background:#0D2D5E;border:none;border-radius:10px;color:#fff;font-size:13px;font-weight:700;cursor:pointer;margin-top:4px}
+.btn-all:hover{background:#1A56A0}
+
+/* QUIZ */
+.timer-bar{height:6px;background:#E0E4EC;border-radius:3px;margin-bottom:14px;overflow:hidden}
+.tf{height:100%;border-radius:3px;background:#1A56A0;transition:width 1s linear}
+.tf.warn{background:#E07B00}.tf.danger{background:#C0392B}
+.badge{display:inline-block;font-size:11px;padding:4px 12px;border-radius:20px;margin-bottom:10px;font-weight:700}
+.q-num{font-size:12px;color:#999;margin-bottom:6px}
+.q-text{font-size:15px;font-weight:700;color:#0D2D5E;line-height:1.5;margin-bottom:18px}
+.opts{display:grid;gap:8px}
+.opt{background:#F4F6FA;border:1.5px solid #E0E4EC;border-radius:8px;padding:12px 16px;cursor:pointer;font-size:13px;color:#333;text-align:left;font-family:Arial,sans-serif;width:100%;transition:all 0.15s}
+.opt:hover:not(:disabled){border-color:#1A56A0;background:#EEF4FB}
+.opt.correct{background:#E6F4EA;border-color:#27AE60;color:#1E7C3A;font-weight:700}
+.opt.wrong{background:#FDEDEC;border-color:#C0392B;color:#922B21}
+.opt.reveal{background:#EEF4FB;border-color:#1A56A0;color:#0D2D5E;font-weight:700}
+.exp{background:#F4F6FA;border-left:4px solid #1A56A0;padding:10px 14px;margin-top:12px;font-size:12px;color:#555;line-height:1.7;border-radius:0 8px 8px 0}
+.btn-next{width:100%;margin-top:12px;padding:12px;background:#1A56A0;border:none;border-radius:8px;color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+.btn-next:hover{background:#0D2D5E}
+.prog{font-size:11px;color:#999;text-align:right;margin-bottom:5px}
+.score-big{font-size:52px;font-weight:700;color:#1A56A0;margin:12px 0 4px;text-align:center}
+.score-sub{font-size:13px;color:#888;text-align:center;margin-bottom:14px}
+.res-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+.lbadge{display:block;padding:6px 20px;border-radius:20px;font-size:13px;font-weight:700;margin:0 auto 14px;text-align:center;width:fit-content}
+.history{margin:10px 0;background:#F4F6FA;border-radius:8px;padding:12px;max-height:150px;overflow-y:auto}
+.hist-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #E0E4EC;font-size:12px}
+.hist-row:last-child{border-bottom:none}
+.btn-primary{width:100%;padding:12px;background:#1A56A0;border:none;border-radius:8px;color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+.btn-primary:hover{background:#0D2D5E}
+.btn-sec{width:100%;padding:12px;background:#F4F6FA;border:1.5px solid #E0E4EC;border-radius:8px;color:#0D2D5E;font-size:14px;font-weight:700;cursor:pointer;margin-top:8px}
+.info-bar{background:#EEF4FB;border-left:4px solid #1A56A0;border-radius:0 8px 8px 0;padding:8px 12px;margin-bottom:14px;font-size:12px;color:#0D2D5E}
+.sig{text-align:center;padding:10px 0 2px;font-size:12px;color:#aaa}
+.sig strong{color:#1A56A0}
+.coming{font-size:11px;background:#FEF0E0;color:#C05E00;padding:3px 8px;border-radius:6px;font-weight:700}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <div class="logo">SAP <span>Boost</span></div>
+    <div class="stats">
+      <div class="stat"><div class="stat-val" id="s-score">0</div><div class="stat-lbl" id="l-score">Score</div></div>
+      <div class="stat"><div class="stat-val" id="s-streak">0</div><div class="stat-lbl" id="l-streak">Série</div></div>
+      <div class="stat"><div class="stat-val" id="s-timer">30</div><div class="stat-lbl">Sec</div></div>
+    </div>
+  </div>
+
+  <!-- ÉCRAN 1 : MODULES -->
+  <div id="sc-modules">
+    <div class="card" style="padding:24px 20px">
+      <div style="text-align:center;margin-bottom:16px">
+        <h2 id="t-title">SAP Boost — Choisissez votre Module</h2>
+        <p class="sub" id="t-sub">30 questions aléatoires · 30 sec par question · Score bonus</p>
+        <div class="lang-sw">
+          <button class="lb active" id="btn-fr" onclick="setLang('fr')">🇫🇷 Français</button>
+          <button class="lb" id="btn-en" onclick="setLang('en')">🇬🇧 English</button>
+        </div>
+      </div>
+      <div class="mod-grid" id="mod-grid"></div>
+    </div>
+  </div>
+
+  <!-- ÉCRAN 2 : SOUS-CATÉGORIES -->
+  <div id="sc-sub" style="display:none">
+    <div class="card" style="padding:24px 20px">
+      <div class="breadcrumb">
+        <span class="home" onclick="goModules()">🏠 Modules</span>
+        <span class="sep">›</span>
+        <span class="cur" id="bc-mod"></span>
+      </div>
+      <h2 id="sub-title" style="margin-bottom:6px"></h2>
+      <p class="sub" id="sub-desc"></p>
+      <div class="sub-grid" id="sub-grid"></div>
+      <button class="btn-all" id="btn-all-sub" onclick="startAll()"></button>
+    </div>
+  </div>
+
+  <!-- ÉCRAN 3 : QUIZ -->
+  <div id="sc-quiz" style="display:none">
+    <div class="breadcrumb" style="margin-bottom:8px">
+      <span class="home" onclick="goModules()">🏠</span>
+      <span class="sep">›</span>
+      <span class="home" id="bc-mod2" onclick="goSub()"></span>
+      <span class="sep">›</span>
+      <span class="cur" id="bc-sub"></span>
+    </div>
+    <div class="prog" id="prog"></div>
+    <div class="timer-bar"><div class="tf" id="tfill" style="width:100%"></div></div>
+    <div class="card">
+      <span class="badge" id="q-badge"></span>
+      <div class="q-num" id="q-num"></div>
+      <div class="q-text" id="q-text"></div>
+      <div class="opts" id="opts"></div>
+      <div class="exp" id="exp" style="display:none"></div>
+      <button class="btn-next" id="btn-next" style="display:none" onclick="nextQ()"></button>
+    </div>
+  </div>
+
+  <!-- ÉCRAN 4 : RÉSULTATS -->
+  <div id="sc-end" style="display:none">
+    <div class="card" style="text-align:center;padding:24px 20px">
+      <h2 id="t-done"></h2>
+      <div class="score-big" id="end-score"></div>
+      <div class="score-sub" id="t-pts"></div>
+      <span class="lbadge" id="end-badge"></span>
+      <div class="res-grid">
+        <div class="stat" style="background:#E6F4EA"><div class="stat-val" id="r-ok" style="color:#27AE60">0</div><div class="stat-lbl" id="t-ok" style="color:#1E7C3A">Bonnes</div></div>
+        <div class="stat" style="background:#FDEDEC"><div class="stat-val" id="r-ko" style="color:#C0392B">0</div><div class="stat-lbl" id="t-ko" style="color:#922B21">Fausses</div></div>
+        <div class="stat" style="background:#FEF0E0"><div class="stat-val" id="r-to" style="color:#E07B00">0</div><div class="stat-lbl" id="t-to" style="color:#C05E00">Timeout</div></div>
+      </div>
+      <p id="end-msg" style="font-size:13px;color:#666;margin-bottom:12px;line-height:1.6"></p>
+      <div class="history" id="history" style="display:none"></div>
+      <button class="btn-primary" id="btn-again" onclick="goModules()" style="margin-top:14px"></button>
+      <button class="btn-sec" id="btn-replay" onclick="replayQuiz()"></button>
+    </div>
+  </div>
+  <div class="sig">Créé par <strong>Ahmed Palé</strong></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════════════════
+// STRUCTURE DES MODULES
+// ══════════════════════════════════════════════════════════════════════════════
+const STRUCTURE = {
+  MM: {
+    fr:{name:"MM – Materials Mgmt",desc:"Module Achats, Stocks et Approvisionnement"},
+    en:{name:"MM – Materials Mgmt",desc:"Purchasing, Inventory and Procurement module"},
+    ico:"🛒", color:"#1A56A0", bg:"#E6F1FB",
+    subs:{
+      "mm-achats":  {fr:{name:"Achats",desc:"DA, PO, Contrats, RFQ, Inforecord"},en:{name:"Purchasing",desc:"PR, PO, Contracts, RFQ, Inforecord"},ico:"🛒",cats:["achats"]},
+      "mm-reception":{fr:{name:"Réception GR",desc:"MIGO, Mouvements de stock, Inventaire"},en:{name:"Goods Receipt",desc:"MIGO, Stock movements, Inventory"},ico:"📦",cats:["reception"]},
+      "mm-facture": {fr:{name:"Factures LIV",desc:"MIRO, 3-Way Match, Blocages"},en:{name:"Invoices LIV",desc:"MIRO, 3-Way Match, Blocks"},ico:"🧾",cats:["facture"]},
+      "mm-stocks":  {fr:{name:"Gestion Stocks",desc:"MMBE, Valorisation, OBYC"},en:{name:"Stock Management",desc:"MMBE, Valuation, OBYC"},ico:"🏭",cats:["stocks"]},
+      "mm-master":  {fr:{name:"Données de Base",desc:"Matières, Fournisseurs, BP"},en:{name:"Master Data",desc:"Materials, Vendors, BP"},ico:"🗂️",cats:["master"]},
+      "mm-tcodes":  {fr:{name:"T-Codes MM",desc:"Tous les raccourcis SAP MM"},en:{name:"MM T-Codes",desc:"All SAP MM shortcuts"},ico:"⌨️",cats:["tcodes"]},
+    }
+  },
+  FI: {
+    fr:{name:"FI – Finance",desc:"Comptabilité Financière FICO"},
+    en:{name:"FI – Finance",desc:"Financial Accounting FICO"},
+    ico:"💰", color:"#27500A", bg:"#EAF3DE",
+    subs:{
+      "fi-ap":{fr:{name:"Fournisseurs AP",desc:"FB60, F110, F-53"},en:{name:"Accounts Payable",desc:"FB60, F110, F-53 – Payments"},ico:"📄",cats:["fi_ap"]},
+      "fi-gl":{fr:{name:"Grand Livre GL",desc:"FB50, FB08, OB52"},en:{name:"General Ledger",desc:"FB50, FB08, OB52 – Postings"},ico:"📊",cats:["fi_gl"]},
+      "fi-ar":{fr:{name:"Clients AR",desc:"FB70, F-28, F150"},en:{name:"Accounts Receivable",desc:"FB70, F-28, F150 – Receipts"},ico:"💸",cats:["fi_ar"]},
+      "fi-aa":{fr:{name:"Immobilisations",desc:"AS01, AFAB, AW01N"},en:{name:"Asset Accounting",desc:"AS01, AFAB, AW01N – Fixed Assets"},ico:"🏗️",cats:["fi_aa"]},
+    }
+  },
+  SD: {
+    fr:{name:"SD – Sales & Distribution",desc:"Ventes, Livraisons, Facturation"},
+    en:{name:"SD – Sales & Distribution",desc:"Sales, Deliveries, Billing"},
+    ico:"🚚", color:"#633806", bg:"#FAEEDA",
+    subs:{
+      "sd-va":{fr:{name:"Commandes Client",desc:"VA01, VA02, VA03 – Cycle vente"},en:{name:"Sales Orders",desc:"VA01, VA02, VA03 – Sales cycle"},ico:"📋",cats:["sd_order"]},
+      "sd-vl":{fr:{name:"Livraisons & Facturation",desc:"VL01N, VF01, PGI – Expédition"},en:{name:"Deliveries & Billing",desc:"VL01N, VF01, PGI – Shipping"},ico:"🚛",cats:["sd_delivery"]},
+    }
+  },
+  PP: {
+    fr:{name:"PP – Production Planning",desc:"Planification et Ordres de Fabrication"},
+    en:{name:"PP – Production Planning",desc:"Planning and Production Orders"},
+    ico:"🏗️", color:"#3C3489", bg:"#EEEDFE",
+    subs:{
+      "pp-mfg":{fr:{name:"Ordres Fabrication",desc:"CO01, CO11N, COOIS"},en:{name:"Production Orders",desc:"CO01, CO11N, COOIS"},ico:"⚙️",cats:["pp_order"]},
+      "pp-mrp":{fr:{name:"MRP / CBP",desc:"MD01, MD04 – Planification"},en:{name:"MRP / CBP",desc:"MD01, MD04 – Planning"},ico:"📈",cats:["pp_mrp"]},
+    },
+  },
+  PM: {
+    fr:{name:"PM – Plant Maintenance",desc:"Maintenance des Équipements"},
+    en:{name:"PM – Plant Maintenance",desc:"Equipment Maintenance"},
+    ico:"🔧", color:"#085041", bg:"#E1F5EE",
+    subs:{
+      "pm-order":{fr:{name:"Ordres Maintenance",desc:"IW31, IW32, IW38 – Ordres"},en:{name:"Maintenance Orders",desc:"IW31, IW32, IW38 – Orders"},ico:"🔩",cats:["pm_order"]},
+      "pm-notif":{fr:{name:"Notifications",desc:"IW21, IW22 – Déclarations"},en:{name:"Notifications",desc:"IW21, IW22 – Notifications"},ico:"🔔",cats:["pm_notif"]},
+    },
+  },
+  CO: {
+    fr:{name:"CO – Controlling",desc:"Contrôle de Gestion et Coûts"},
+    en:{name:"CO – Controlling",desc:"Cost Controlling and Management"},
+    ico:"📉", color:"#8B2E2E", bg:"#FDEDEC",
+    subs:{
+      "co-cca":{fr:{name:"Centres de Coût",desc:"KS01, KSB1 – Cost Centers"},en:{name:"Cost Centers",desc:"KS01, KSB1 – Cost Centers"},ico:"💼",cats:["co_cca"]},
+      "co-io":{fr:{name:"Ordres Internes",desc:"KO01, KO88 – Internal Orders"},en:{name:"Internal Orders",desc:"KO01, KO88 – Internal Orders"},ico:"📝",cats:["co_io"]},
+    },
+  },
+};
+
+// ══════════════════════════════════════════════════════════════════════════════
+// BANQUE DE QUESTIONS
+// ══════════════════════════════════════════════════════════════════════════════
+const BANK = [
+// ── ACHATS ──────────────────────────────────────────────────────────────────
+{cat:"achats",fr:{q:"Quelle transaction crée une Demande d'Achat (DA) ?",o:["ME21N","ME51N","MIGO","MIRO"],e:"ME51N = Créer DA. ME21N crée la Commande d'Achat (PO)."},en:{q:"Which transaction creates a Purchase Requisition (PR)?",o:["ME21N","ME51N","MIGO","MIRO"],e:"ME51N = Create PR. ME21N creates the Purchase Order (PO)."},a:1},
+{cat:"achats",fr:{q:"Que signifie PO dans SAP ?",o:["Payment Order","Purchase Order","Process Order","Purchase Option"],e:"PO = Purchase Order = Commande d'Achat. Document contractuel envoyé au fournisseur."},en:{q:"What does PO stand for in SAP?",o:["Payment Order","Purchase Order","Process Order","Purchase Option"],e:"PO = Purchase Order. The contractual document sent to the vendor."},a:1},
+{cat:"achats",fr:{q:"Quelle transaction modifie une PO existante ?",o:["ME21N","ME23N","ME22N","ME51N"],e:"ME22N = Modifier PO. ME21N = Créer. ME23N = Afficher."},en:{q:"Which transaction changes an existing PO?",o:["ME21N","ME23N","ME22N","ME51N"],e:"ME22N = Change PO. ME21N = Create. ME23N = Display."},a:2},
+{cat:"achats",fr:{q:"La Demande d'Achat est-elle contractuelle ?",o:["Oui toujours","Non, document interne","Oui si validée","Oui si signée"],e:"La DA est un document INTERNE. Seule la PO engage l'entreprise."},en:{q:"Is a Purchase Requisition a contractual document?",o:["Yes always","No, it is internal only","Yes if approved","Yes if signed"],e:"A PR is internal only. Only the PO is binding with the vendor."},a:1},
+{cat:"achats",fr:{q:"ME57 permet de :",o:["Créer une PO","Convertir une DA en PO","Afficher les stocks","Saisir une facture"],e:"ME57 assigne une source et convertit les DA en PO."},en:{q:"ME57 is used to:",o:["Create a PO","Convert a PR into a PO","Display stock","Enter an invoice"],e:"ME57 assigns a source and converts PRs into POs."},a:1},
+{cat:"achats",fr:{q:"Que contient l'Inforecord SAP ?",o:["Données bancaires fournisseur","Prix et délai négociés fournisseur/matière","Historique des factures","Niveaux de stock"],e:"L'Inforecord (ME11) contient prix, délai et conditions pour un couple Fournisseur/Matière."},en:{q:"What does the SAP Inforecord contain?",o:["Vendor banking details","Negotiated price and lead time for vendor/material","Invoice history","Stock levels"],e:"The Inforecord (ME11) holds price, lead time and conditions for a Vendor/Material pair."},a:1},
+{cat:"achats",fr:{q:"ME23N permet de :",o:["Créer une PO","Modifier une PO","Afficher une PO sans modifier","Supprimer une PO"],e:"ME23N = Afficher PO en lecture seule."},en:{q:"ME23N is used to:",o:["Create a PO","Modify a PO","Display a PO without changing it","Delete a PO"],e:"ME23N = Display PO in read-only mode."},a:2},
+{cat:"achats",fr:{q:"Dans le P2P, quel est l'ordre correct ?",o:["PO→DA→GR→MIRO","DA→PO→GR→MIRO","GR→PO→DA→MIRO","MIRO→PO→DA→GR"],e:"P2P : DA → PO → GR → MIRO → Paiement."},en:{q:"In the P2P process, what is the correct order?",o:["PO→PR→GR→MIRO","PR→PO→GR→MIRO","GR→PO→PR→MIRO","MIRO→PO→PR→GR"],e:"P2P: PR → PO → GR → MIRO → Payment."},a:1},
+{cat:"achats",fr:{q:"ME2L liste les PO par :",o:["Matière","Fournisseur","Numéro","Site"],e:"ME2L = liste des PO par fournisseur."},en:{q:"ME2L lists POs by:",o:["Material","Vendor","Number","Plant"],e:"ME2L = PO list by vendor."},a:1},
+{cat:"achats",fr:{q:"Un contrat cadre SAP définit :",o:["Un achat ponctuel","Des conditions sur une période","Le budget annuel","La liste des fournisseurs"],e:"Le contrat cadre (ME31K) fixe les conditions d'achat sur une période."},en:{q:"A SAP outline agreement defines:",o:["A one-time purchase","Conditions over a given period","The annual budget","The approved vendor list"],e:"An outline agreement (ME31K) sets purchasing conditions over a period."},a:1},
+{cat:"achats",fr:{q:"ME41 est utilisé pour :",o:["Modifier un RFQ","Créer un Appel d'Offres (RFQ)","Afficher les offres","Comparer les offres"],e:"ME41 = Créer un Appel d'Offres (Request for Quotation)."},en:{q:"ME41 is used to:",o:["Modify an RFQ","Create a Request for Quotation (RFQ)","Display quotations","Compare offers"],e:"ME41 = Create a Request for Quotation (RFQ)."},a:1},
+{cat:"achats",fr:{q:"ME47 est utilisé pour :",o:["Créer un RFQ","Comparer les offres","Saisir les prix d'une offre fournisseur","Afficher une offre"],e:"ME47 = Saisir les prix et conditions d'une offre fournisseur."},en:{q:"ME47 is used to:",o:["Create an RFQ","Compare offers","Enter vendor quotation prices","Display a quotation"],e:"ME47 = Enter the prices and conditions of a vendor quotation."},a:2},
+{cat:"achats",fr:{q:"ME49 est utilisé pour :",o:["Créer un RFQ","Saisir les prix d'une offre","Comparer les offres fournisseurs (grille comparative)","Affecter une source"],e:"ME49 = Comparaison des offres. Génère une grille comparative avec classement automatique."},en:{q:"ME49 is used to:",o:["Create an RFQ","Enter offer prices","Compare vendor quotations (comparative grid)","Assign a source"],e:"ME49 = Quotation comparison. Generates a comparative grid with automatic best-price ranking."},a:2},
+{cat:"achats",fr:{q:"ME29N permet de :",o:["Créer une PO","Afficher une PO","Libérer (valider) une PO","Supprimer une PO"],e:"ME29N = Libérer une PO soumise au workflow d'approbation."},en:{q:"ME29N is used to:",o:["Create a PO","Display a PO","Release (approve) a PO","Delete a PO"],e:"ME29N = Release a PO subject to approval workflow."},a:2},
+{cat:"achats",fr:{q:"La Release Strategy dans SAP est :",o:["Un type de contrat","Un workflow d'approbation pour les PO/DA","Un mouvement de stock","Un type de fournisseur"],e:"Release Strategy = workflow d'approbation configurable pour DA, PO, contrats."},en:{q:"Release Strategy in SAP is:",o:["A contract type","An approval workflow for POs/PRs","A stock movement","A vendor type"],e:"Release Strategy = configurable approval workflow for PRs, POs and contracts."},a:1},
+{cat:"achats",fr:{q:"ME54N permet de :",o:["Créer une PO","Afficher un contrat","Libérer une DA","Modifier un Inforecord"],e:"ME54N = Libérer (approuver) une Demande d'Achat."},en:{q:"ME54N allows:",o:["Create a PO","Display a contract","Release a PR","Modify an Inforecord"],e:"ME54N = Release (approve) a Purchase Requisition."},a:2},
+{cat:"achats",fr:{q:"ME31K crée quel type de document ?",o:["PO","DA","Contrat Cadre","Inforecord"],e:"ME31K = Créer Contrat Cadre (Outline Agreement)."},en:{q:"ME31K creates which document type?",o:["PO","PR","Outline Agreement","Inforecord"],e:"ME31K = Create Outline Agreement (Contract)."},a:2},
+{cat:"achats",fr:{q:"ME38 dans SAP est utilisé pour :",o:["Créer un contrat cadre","Maintenir le calendrier de livraison d'un Scheduling Agreement","Afficher les PO","Modifier les contrats"],e:"ME38 = Maintenir les lignes de planification (calendrier de livraison) d'un Scheduling Agreement."},en:{q:"ME38 in SAP is used to:",o:["Create an outline agreement","Maintain the delivery schedule of a Scheduling Agreement","Display POs","Modify contracts"],e:"ME38 = Maintain delivery schedule lines of a Scheduling Agreement."},a:1},
+{cat:"achats",fr:{q:"Dans S/4HANA, quel objet remplace les anciens enregistrements fournisseur LFA1/LFB1 ?",o:["Vendor Master","Business Partner (BP)","Material Master","Inforecord"],e:"Dans S/4HANA, le Business Partner (transaction BP) remplace les anciens objets LFA1/LFB1/LFM1 d'ECC."},en:{q:"In S/4HANA, which object replaces the old vendor records LFA1/LFB1?",o:["Vendor Master","Business Partner (BP)","Material Master","Inforecord"],e:"In S/4HANA, the Business Partner (transaction BP) replaces the old ECC objects LFA1/LFB1/LFM1."},a:1},
+{cat:"achats",fr:{q:"ME01 dans SAP est utilisé pour :",o:["Créer un inforecord","Créer une Source List (sources d'appro autorisées)","Créer un contrat cadre","Modifier une PO"],e:"ME01 = Maintenir la Source List. Définit les sources d'approvisionnement autorisées pour une matière/site."},en:{q:"ME01 in SAP is used to:",o:["Create an inforecord","Create a Source List (approved supply sources)","Create an outline agreement","Modify a PO"],e:"ME01 = Maintain Source List. Defines approved supply sources for a material/plant."},a:1},
+{cat:"achats",fr:{q:"ME9F dans SAP est utilisé pour :",o:["Créer une PO","Modifier une PO","Imprimer ou renvoyer une PO au fournisseur","Libérer une PO"],e:"ME9F = Imprimer ou renvoyer les messages (output) d'une Commande d'Achat."},en:{q:"ME9F in SAP is used to:",o:["Create a PO","Modify a PO","Print or resend a PO to vendor","Release a PO"],e:"ME9F = Print or resend PO output messages to the vendor."},a:2},
+{cat:"achats",fr:{q:"La DA est numérotée comment dans SAP standard ?",o:["45xxxxxxx","51xxxxxxx","1xxxxxxx","5xxxxxxx"],e:"Les DA sont numérotées 1xxxxxxx dans SAP standard. Les PO sont 45xxxxxxx."},en:{q:"How is a PR numbered in standard SAP?",o:["45xxxxxxx","51xxxxxxx","1xxxxxxx","5xxxxxxx"],e:"PRs are numbered 1xxxxxxx in standard SAP. POs are numbered 45xxxxxxx."},a:2},
+{cat:"achats",fr:{q:"ME35K dans SAP est utilisé pour :",o:["Créer un contrat","Modifier un contrat","Libérer (approuver) un Contrat Cadre","Afficher un contrat"],e:"ME35K = Libérer un Contrat Cadre soumis à une stratégie de libération."},en:{q:"ME35K in SAP is used to:",o:["Create a contract","Modify a contract","Release (approve) an Outline Agreement","Display a contract"],e:"ME35K = Release an Outline Agreement subject to a release strategy."},a:2},
+
+// ── RÉCEPTION ────────────────────────────────────────────────────────────────
+{cat:"reception",fr:{q:"Quelle transaction universelle gère les mouvements de stock ?",o:["MIRO","MIGO","MMBE","ME21N"],e:"MIGO = transaction universelle pour tous les mouvements de stock."},en:{q:"Which universal transaction manages all stock movements?",o:["MIRO","MIGO","MMBE","ME21N"],e:"MIGO = universal transaction for all stock movements."},a:1},
+{cat:"reception",fr:{q:"Mouvement 101 dans MIGO signifie :",o:["Sortie stock","Réception sur PO","Transfert dépôt","Retour fournisseur"],e:"Mouvement 101 = Réception de marchandises sur commande d'achat."},en:{q:"Movement type 101 in MIGO means:",o:["Goods issue","Goods receipt on PO","Storage location transfer","Return to vendor"],e:"Movement 101 = Goods Receipt against a Purchase Order."},a:1},
+{cat:"reception",fr:{q:"Mouvement 102 dans MIGO signifie :",o:["Réception sur PO","Annulation réception sur PO","Transfert","Sortie production"],e:"102 = Annulation/retour de la réception 101."},en:{q:"Movement type 102 in MIGO means:",o:["GR on PO","Cancellation of GR on PO","Transfer","Production issue"],e:"102 = Reversal of movement 101 (GR cancellation)."},a:1},
+{cat:"reception",fr:{q:"Mouvement 201 dans MIGO signifie :",o:["Réception sur PO","Sortie pour centre de coût","Transfert dépôt","Inventaire"],e:"201 = Sortie de stock pour un centre de coût."},en:{q:"Movement type 201 in MIGO means:",o:["GR on PO","Goods issue to cost center","Storage transfer","Inventory"],e:"201 = Goods issue to a cost center."},a:1},
+{cat:"reception",fr:{q:"Mouvement 261 dans MIGO est utilisé pour :",o:["Réception fournisseur","Sortie pour ordre de fabrication","Transfert inter-sites","Retour fournisseur"],e:"261 = Sortie de stock pour un ordre de fabrication (PP)."},en:{q:"Movement type 261 in MIGO is used for:",o:["Vendor receipt","Goods issue for production order","Inter-plant transfer","Return to vendor"],e:"261 = Goods issue for a production order (PP module)."},a:1},
+{cat:"reception",fr:{q:"Mouvement 311 dans MIGO signifie :",o:["Réception PO","Transfert entre dépôts même site","Transfert inter-sites","Sortie coût"],e:"311 = Transfert entre dépôts au sein du même site."},en:{q:"Movement type 311 in MIGO means:",o:["GR on PO","Transfer between storage locations same plant","Inter-plant transfer","Cost center issue"],e:"311 = Transfer between storage locations within the same plant."},a:1},
+{cat:"reception",fr:{q:"Mouvement 122 dans SAP signifie :",o:["Réception sur PO","Retour marchandises au fournisseur","Inventaire","Transfert"],e:"122 = Retour de marchandises au fournisseur."},en:{q:"Movement type 122 in SAP means:",o:["GR on PO","Return goods to vendor","Inventory","Transfer"],e:"122 = Return of goods to vendor."},a:1},
+{cat:"reception",fr:{q:"Mouvement 103 dans MIGO signifie :",o:["Réception libre","Réception stock bloqué (qualité)","Sortie rebut","Transfert"],e:"103 = Réception en stock bloqué qualité (QM actif)."},en:{q:"Movement type 103 in MIGO means:",o:["Free GR","GR into blocked (quality inspection) stock","Scrap issue","Transfer"],e:"103 = GR into quality inspection stock (QM active)."},a:1},
+{cat:"reception",fr:{q:"Que génère un GR (mouvement 101) dans SAP ?",o:["Une facture automatique","Document matière + écriture comptable FI","Un nouveau PO","Un paiement"],e:"GR 101 génère un Document Matière (stock+) et un FI Document (Dr Stock / Cr GR/IR)."},en:{q:"What does a GR (movement 101) generate in SAP?",o:["An automatic invoice","Material document + FI accounting entry","A new PO","A payment"],e:"GR 101 generates a Material Document (stock+) and FI Document (Dr Stock / Cr GR/IR)."},a:1},
+{cat:"reception",fr:{q:"Le mouvement 105 dans SAP signifie :",o:["Réception PO","Transfert inter-sites","Déblocage stock bloqué → stock libre","Retour fournisseur"],e:"105 = Déblocage du stock bloqué (qualité) vers le stock libre après inspection QM."},en:{q:"Movement type 105 in SAP means:",o:["GR on PO","Inter-plant transfer","Release blocked stock → unrestricted stock","Return to vendor"],e:"105 = Release of blocked (quality) stock to unrestricted stock after QM inspection."},a:2},
+{cat:"reception",fr:{q:"Le mouvement 541 dans MIGO est utilisé pour :",o:["Réception produit fini","Envoi de composants au sous-traitant","Retour fournisseur","Inventaire"],e:"541 = Transfert de composants vers le stock du sous-traitant (processus de sous-traitance)."},en:{q:"Movement type 541 in MIGO is used for:",o:["Finished goods receipt","Transfer components to subcontractor","Return to vendor","Inventory"],e:"541 = Transfer components to subcontractor stock (subcontracting process)."},a:1},
+{cat:"reception",fr:{q:"QA32 dans SAP est utilisé pour :",o:["Créer un mouvement stock","Saisir les résultats de contrôle qualité","Afficher les stocks","Créer une PO"],e:"QA32 = Saisir les résultats d'inspection et prendre la décision d'utilisation (UD) QM."},en:{q:"QA32 in SAP is used to:",o:["Create a stock movement","Record quality inspection results","Display stock","Create a PO"],e:"QA32 = Record inspection results and make the Usage Decision (UD) for a QM inspection lot."},a:1},
+{cat:"reception",fr:{q:"MBLB dans SAP affiche :",o:["Les factures bloquées","Le stock chez le sous-traitant","Les PO ouvertes","Les DA non converties"],e:"MBLB = Stocks chez les sous-traitants (composants envoyés et non encore réceptionnés)."},en:{q:"MBLB in SAP displays:",o:["Blocked invoices","Stock at subcontractor","Open POs","Unconverted PRs"],e:"MBLB = Stock at subcontractors (components sent but not yet received back)."},a:1},
+{cat:"reception",fr:{q:"MI01 dans SAP crée :",o:["Un mouvement stock","Un document inventaire physique","Une PO","Une facture"],e:"MI01 = Créer document d'inventaire physique."},en:{q:"MI01 in SAP creates:",o:["A stock movement","A physical inventory document","A PO","An invoice"],e:"MI01 = Create physical inventory document."},a:1},
+{cat:"reception",fr:{q:"MI04 dans SAP est utilisé pour :",o:["Créer un document inventaire","Saisir les quantités comptées lors d'un inventaire physique","Valider les écarts inventaire","Afficher les stocks"],e:"MI04 = Saisir les quantités physiquement comptées lors d'un inventaire."},en:{q:"MI04 in SAP is used to:",o:["Create an inventory document","Enter physically counted quantities during inventory","Post inventory differences","Display stock"],e:"MI04 = Enter physically counted quantities during inventory."},a:1},
+{cat:"reception",fr:{q:"Le mouvement 301 dans SAP est :",o:["Réception PO","Sortie coût","Transfert inter-sites en 1 étape","Inventaire"],e:"301 = Transfert de stock inter-sites en une seule étape."},en:{q:"Movement type 301 in SAP is:",o:["GR on PO","Cost issue","One-step inter-plant transfer","Inventory"],e:"301 = One-step inter-plant stock transfer."},a:2},
+{cat:"reception",fr:{q:"Le mouvement 641 dans SAP est utilisé pour :",o:["Réception sur PO","Transfert inter-sociétés (STO)","Sortie coût","Inventaire"],e:"641 = Sortie de stock lors d'un transfert inter-sociétés (STO)."},en:{q:"Movement type 641 in SAP is used for:",o:["GR on PO","Inter-company transfer (STO)","Cost issue","Inventory"],e:"641 = Goods issue for inter-company stock transfer order (STO)."},a:1},
+{cat:"reception",fr:{q:"Pour un GR sur PO dans MIGO, que doit-on saisir ?",o:["Numéro facture","Numéro PO (45xxxxxxx)","Numéro fournisseur","Code dépôt"],e:"Dans MIGO : Réception > Bon de commande > saisir le numéro de PO."},en:{q:"For a GR on PO in MIGO, what must you enter?",o:["Invoice number","PO number (45xxxxxxx)","Vendor number","Storage location code"],e:"In MIGO: Goods Receipt > Purchase Order > enter the PO number."},a:1},
+{cat:"reception",fr:{q:"Mouvement 551 dans MIGO signifie :",o:["Réception PO","Transfert","Sortie pour mise au rebut","Retour fournisseur"],e:"551 = Sortie de stock pour mise au rebut."},en:{q:"Movement type 551 in MIGO means:",o:["GR on PO","Transfer","Goods issue for scrapping","Return to vendor"],e:"551 = Goods issue for scrapping."},a:2},
+
+// ── FACTURES ─────────────────────────────────────────────────────────────────
+{cat:"facture",fr:{q:"MIRO est utilisé pour :",o:["Réceptionner des marchandises","Saisir et valider une facture fournisseur","Créer une PO","Voir les stocks"],e:"MIRO = Logistics Invoice Verification. Saisie et validation des factures."},en:{q:"MIRO is used for:",o:["Receiving goods","Entering and posting a vendor invoice","Creating a PO","Viewing stock"],e:"MIRO = Logistics Invoice Verification. Entering and posting vendor invoices."},a:1},
+{cat:"facture",fr:{q:"Le 3-Way Match compare :",o:["3 fournisseurs","PO + GR + Facture","3 devises","3 niveaux approbation"],e:"3-Way Match = PO + GR (réception) + IR (facture). Les 3 doivent correspondre."},en:{q:"The 3-Way Match compares:",o:["3 vendors","PO + GR + Invoice","3 currencies","3 approval levels"],e:"3-Way Match = PO + GR (receipt) + IR (invoice). All 3 must match."},a:1},
+{cat:"facture",fr:{q:"Code blocage 'P' sur une facture signifie :",o:["Problème quantité","Écart de prix > tolérance","PO introuvable","Paiement déjà fait"],e:"Code P = Price variance. Le prix facturé dépasse la tolérance vs PO."},en:{q:"Block code 'P' on an invoice means:",o:["Quantity issue","Price variance exceeds tolerance","PO not found","Payment already made"],e:"Code P = Price variance. Invoice price exceeds tolerance compared to PO."},a:1},
+{cat:"facture",fr:{q:"MRBR permet de :",o:["Créer une facture","Libérer les factures bloquées","Annuler une facture","Voir les paiements"],e:"MRBR = Release Blocked Invoices. Libération des factures bloquées."},en:{q:"MRBR is used to:",o:["Create an invoice","Release blocked invoices","Cancel an invoice","View payments"],e:"MRBR = Release Blocked Invoices."},a:1},
+{cat:"facture",fr:{q:"MIR7 permet de :",o:["Supprimer une facture","Parquer une facture sans comptabiliser","Annuler une facture","Payer le fournisseur"],e:"MIR7 = Parquer une facture (pré-saisie sans impact comptable)."},en:{q:"MIR7 is used to:",o:["Delete an invoice","Park an invoice without posting","Cancel an invoice","Pay the vendor"],e:"MIR7 = Park an invoice (pre-entry without accounting impact)."},a:1},
+{cat:"facture",fr:{q:"MR8M dans SAP annule :",o:["Une PO","Un document de facture MIRO","Une réception MIGO","Un contrat"],e:"MR8M = Annuler un document facture. Génère une pièce d'annulation."},en:{q:"MR8M in SAP cancels:",o:["A PO","An invoice document (MIRO)","A goods receipt","A contract"],e:"MR8M = Cancel an invoice document. Generates a reversal entry."},a:1},
+{cat:"facture",fr:{q:"MIR6 dans SAP affiche :",o:["Les PO","Toutes les factures avec leur statut","Les stocks","Les fournisseurs"],e:"MIR6 = Vue d'ensemble des factures (bloquée, comptabilisée, payée, parquée)."},en:{q:"MIR6 in SAP displays:",o:["POs","All invoices with their status","Stock","Vendors"],e:"MIR6 = Invoice overview with status (blocked, posted, paid, parked)."},a:1},
+{cat:"facture",fr:{q:"L'ERS (Evaluated Receipt Settlement) signifie :",o:["Rapport mensuel stocks","Facture auto générée lors du GR","Contrôle doublon","Rapprochement bancaire"],e:"ERS = la facture fournisseur est générée automatiquement lors du GR. Transaction MRRL."},en:{q:"ERS (Evaluated Receipt Settlement) means:",o:["Monthly stock report","Invoice auto-generated at GR","Duplicate check","Bank reconciliation"],e:"ERS = vendor invoice automatically generated when GR is posted. Transaction: MRRL."},a:1},
+{cat:"facture",fr:{q:"Le compte GR/IR dans SAP est :",o:["Compte bancaire fournisseur","Compte transitoire réception/facturation","Compte TVA","Compte résultat"],e:"GR/IR = compte de compensation bilan. Débité au GR, crédité au MIRO."},en:{q:"The GR/IR account in SAP is:",o:["Vendor bank account","Clearing account between GR and invoice","VAT account","P&L account"],e:"GR/IR = balance sheet clearing account. Debited at GR, credited at MIRO."},a:1},
+{cat:"facture",fr:{q:"Code blocage 'I' sur une facture signifie :",o:["Écart de prix","Écart de quantité > tolérance","PO introuvable","Facture en doublon"],e:"Code I = Item/Quantity variance. Quantité facturée > quantité réceptionnée."},en:{q:"Block code 'I' on an invoice means:",o:["Price variance","Quantity variance exceeds tolerance","PO not found","Duplicate invoice"],e:"Code I = Item/Quantity variance. Invoiced quantity exceeds received quantity."},a:1},
+{cat:"facture",fr:{q:"Code blocage 'A' sur une facture signifie :",o:["Blocage manuel","Écart de prix","Sur-facturation (valeur facture > valeur GR)","PO clôturée"],e:"Code A = Amount exceeded. La valeur ou quantité facturée dépasse ce qui a été réceptionné."},en:{q:"Block code 'A' on an invoice means:",o:["Manual block","Price variance","Overinvoicing (invoice value > GR value)","Closed PO"],e:"Code A = Amount exceeded. Invoice value or quantity exceeds what was received."},a:2},
+{cat:"facture",fr:{q:"MIR4 dans SAP permet de :",o:["Saisir une facture","Afficher un document facture","Libérer une facture","Supprimer une facture"],e:"MIR4 = Afficher un document de facture existant."},en:{q:"MIR4 in SAP is used to:",o:["Enter an invoice","Display an invoice document","Release an invoice","Delete an invoice"],e:"MIR4 = Display an existing invoice document."},a:1},
+{cat:"facture",fr:{q:"MRRL dans SAP est utilisé pour :",o:["Libérer des factures","Facturation automatique ERS sur GR","Annuler une facture","Voir les paiements"],e:"MRRL = ERS Settlement. Génère automatiquement les factures sur base du GR."},en:{q:"MRRL in SAP is used for:",o:["Releasing invoices","ERS automatic invoicing on GR","Cancelling an invoice","Viewing payments"],e:"MRRL = ERS Settlement. Automatically generates invoices based on the GR."},a:1},
+{cat:"facture",fr:{q:"MR11 dans SAP est utilisé pour :",o:["Créer une PO","Régulariser le compte GR/IR en fin de période","Saisir une facture","Modifier une PO"],e:"MR11 = GR/IR Account Maintenance. Régularisation des postes ouverts GR/IR."},en:{q:"MR11 in SAP is used to:",o:["Create a PO","Maintain the GR/IR account at period end","Enter an invoice","Modify a PO"],e:"MR11 = GR/IR Account Maintenance. Clear open GR/IR items at period end."},a:1},
+{cat:"facture",fr:{q:"MRKO dans SAP est utilisé pour :",o:["Libérer des factures bloquées","Règlement automatique du stock de consignation","Annuler une facture","Créer une réception"],e:"MRKO = Règlement automatique du stock de consignation consommé."},en:{q:"MRKO in SAP is used for:",o:["Releasing blocked invoices","Automatic settlement of consignment stock","Cancelling an invoice","Creating a goods receipt"],e:"MRKO = Automatic settlement of consumed consignment stock."},a:1},
+{cat:"facture",fr:{q:"OMI4 dans SAP est la transaction pour :",o:["Configurer les stratégies de libération","Configurer les tolérances LIV (blocage facture)","Créer des types de PO","Configurer OBYC"],e:"OMI4 = Configuration des tolérances de vérification des factures."},en:{q:"OMI4 in SAP is the transaction for:",o:["Configuring release strategies","Configuring LIV tolerances (invoice blocking)","Creating PO types","Configuring OBYC"],e:"OMI4 = Configure invoice verification tolerances."},a:1},
+
+// ── STOCKS ───────────────────────────────────────────────────────────────────
+{cat:"stocks",fr:{q:"MMBE dans SAP affiche :",o:["Les factures","Aperçu des stocks par matière/site/dépôt","Les commandes ouvertes","Les fournisseurs"],e:"MMBE = Material Management Balance Evaluation = Aperçu complet des stocks."},en:{q:"MMBE in SAP shows:",o:["Invoices","Stock overview by material/plant/storage location","Open orders","Vendors"],e:"MMBE = Complete stock overview by material, plant and storage location."},a:1},
+{cat:"stocks",fr:{q:"Stock non restreint signifie :",o:["Stock périmé","Stock librement disponible","Stock bloqué qualité","En transit"],e:"Stock non restreint = libre, disponible immédiatement."},en:{q:"Unrestricted stock means:",o:["Expired stock","Freely available stock","Quality blocked stock","In transit"],e:"Unrestricted stock = free, immediately available."},a:1},
+{cat:"stocks",fr:{q:"MB51 affiche :",o:["Fournisseurs","Historique mouvements de stock","PO ouvertes","Factures bloquées"],e:"MB51 = historique complet des mouvements avec dates et quantités."},en:{q:"MB51 shows:",o:["Vendors","Stock movement history","Open POs","Blocked invoices"],e:"MB51 = complete movement history with dates and quantities."},a:1},
+{cat:"stocks",fr:{q:"MB52 affiche :",o:["Mouvements stock","Stocks par dépôt avec quantités et valeurs","Factures bloquées","PO ouvertes"],e:"MB52 = stocks entrepôt avec quantités ET valeurs par dépôt."},en:{q:"MB52 shows:",o:["Stock movements","Stock by storage location with quantities and values","Blocked invoices","Open POs"],e:"MB52 = warehouse stock with quantities AND values per storage location."},a:1},
+{cat:"stocks",fr:{q:"MB5B dans SAP permet de :",o:["Créer matière","Voir stocks à date historique","Lister fournisseurs","Voir PO ouvertes"],e:"MB5B = stock à une date historique passée."},en:{q:"MB5B in SAP allows:",o:["Create material","View stock at historical date","List vendors","See open POs"],e:"MB5B = stock at a historical date."},a:1},
+{cat:"stocks",fr:{q:"Dans SAP, Prix Standard (S) signifie :",o:["Prix recalculé à chaque entrée","Prix fixe défini en début de période, écarts sur compte PRD","Prix moyen automatique","Prix négocié fournisseur"],e:"Prix Standard (S) = prix fixe défini à l'avance. Les écarts PO vs standard sont comptabilisés sur PRD."},en:{q:"In SAP, Standard Price (S) means:",o:["Price recalculated at each entry","Fixed price at period start, variances posted to PRD","Auto average price","Negotiated vendor price"],e:"Standard Price (S) = fixed price defined in advance. Variances between PO price and standard go to PRD."},a:1},
+{cat:"stocks",fr:{q:"Dans SAP, Prix Moyen Mobile (V) signifie :",o:["Prix fixe défini en début de période","Prix recalculé à chaque entrée de stock","Prix négocié dans le contrat","Prix calculé en fin de période"],e:"Prix Moyen Mobile (V) = prix recalculé dynamiquement à chaque entrée en stock."},en:{q:"In SAP, Moving Average Price (V) means:",o:["Fixed price at period start","Price recalculated at each stock entry","Negotiated contract price","End-of-period calculated price"],e:"Moving Average Price (V) = dynamically recalculated at each stock entry."},a:1},
+{cat:"stocks",fr:{q:"OBYC dans SAP est la transaction pour :",o:["Créer des types de matières","Détermination des comptes comptables FI pour les mouvements MM","Configurer les tolérances","Créer des stratégies de libération"],e:"OBYC = Account Determination. Associe les clés de transaction MM (BSX, WRX, PRD) aux comptes FI."},en:{q:"OBYC in SAP is the transaction for:",o:["Creating material types","Automatic FI account determination for MM movements","Configuring tolerances","Creating release strategies"],e:"OBYC = Account Determination. Links MM transaction keys (BSX, WRX, PRD) to FI accounts."},a:1},
+{cat:"stocks",fr:{q:"La clé BSX dans OBYC correspond à :",o:["Compte GR/IR Clearing","Compte de Stock (entrée en stock valorisée)","Écart de prix","Consommation"],e:"BSX = Stock Account. Débité lors de chaque entrée en stock (mouvement 101 GR)."},en:{q:"Key BSX in OBYC corresponds to:",o:["GR/IR Clearing account","Stock Account (valuated stock entry)","Price difference","Consumption"],e:"BSX = Stock Account. Debited with each stock entry (movement 101 GR)."},a:1},
+{cat:"stocks",fr:{q:"La clé WRX dans OBYC correspond à :",o:["Compte de stock","Compte GR/IR Clearing (transitoire réception/facturation)","Écart de prix","Compte fournisseur"],e:"WRX = GR/IR Clearing Account. Créédité au GR, débité au MIRO."},en:{q:"Key WRX in OBYC corresponds to:",o:["Stock account","GR/IR Clearing Account","Price difference","Vendor account"],e:"WRX = GR/IR Clearing Account. Credited at GR, debited at MIRO."},a:1},
+{cat:"stocks",fr:{q:"La clé PRD dans OBYC correspond à :",o:["Compte de stock","Compte GR/IR","Compte d'écart de prix (prix standard vs prix PO)","Compte fournisseur"],e:"PRD = Price Difference. Utilisé quand la matière est au prix standard et que le prix PO diffère."},en:{q:"Key PRD in OBYC corresponds to:",o:["Stock account","GR/IR account","Price difference account (standard vs PO price)","Vendor account"],e:"PRD = Price Difference. Used when material is at standard price and PO price differs."},a:2},
+{cat:"stocks",fr:{q:"Un dépôt (Storage Location) dans SAP est :",o:["Un pays","Subdivision physique d'un site pour le stock","Prestataire logistique","Compte comptable"],e:"Le dépôt est la plus petite unité de gestion des stocks SAP."},en:{q:"A Storage Location in SAP is:",o:["A country","Physical subdivision of a plant for stock management","A logistics provider","An accounting account"],e:"A storage location is the smallest stock management unit in SAP."},a:1},
+{cat:"stocks",fr:{q:"Un inventaire physique SAP consiste à :",o:["Commander des matières","Compter le stock et corriger SAP si écart","Supprimer les matières obsolètes","Payer les fournisseurs"],e:"Inventaire : MI01 → MI04 → MI07. Ajuste SAP au stock physique réel."},en:{q:"A SAP physical inventory consists of:",o:["Ordering materials","Counting stock and adjusting SAP if differences found","Deleting obsolete materials","Paying vendors"],e:"Inventory: MI01 → MI04 → MI07. Adjusts SAP to match physical reality."},a:1},
+
+// ── DONNÉES DE BASE ──────────────────────────────────────────────────────────
+{cat:"master",fr:{q:"MM01 dans SAP sert à :",o:["Créer fournisseur","Créer fiche article (Material Master)","Créer PO","Créer client"],e:"MM01 = Créer un article (Material Master) avec tous ses paramètres."},en:{q:"MM01 in SAP is used to:",o:["Create vendor","Create material master","Create PO","Create customer"],e:"MM01 = Create a material master record."},a:1},
+{cat:"master",fr:{q:"MM02 est utilisé pour :",o:["Créer une matière","Modifier une matière existante","Afficher une matière","Supprimer une matière"],e:"MM02 = Modifier un article (Material Master)."},en:{q:"MM02 is used to:",o:["Create a material","Change an existing material","Display a material","Delete a material"],e:"MM02 = Change a material master record."},a:1},
+{cat:"master",fr:{q:"CT04 dans SAP est utilisé pour :",o:["Créer des types de PO","Créer et modifier des Caractéristiques (Release Strategy)","Configurer OBYC","Créer des contrats cadres"],e:"CT04 = Créer/Modifier des Caractéristiques pour la Release Strategy."},en:{q:"CT04 in SAP is used to:",o:["Create PO types","Create and modify Characteristics (Release Strategy)","Configure OBYC","Create outline agreements"],e:"CT04 = Create/Modify Characteristics for Release Strategy."},a:1},
+{cat:"master",fr:{q:"CL01 dans SAP est utilisé pour :",o:["Créer un Inforecord","Créer une Classe (type 032 pour achats – Release Strategy)","Créer un contrat","Configurer les mouvements"],e:"CL01 = Créer une Classe. Type 032 pour les documents d'achat (Release Strategy)."},en:{q:"CL01 in SAP is used to:",o:["Create an Inforecord","Create a Class (type 032 for purchasing – Release Strategy)","Create a contract","Configure movements"],e:"CL01 = Create a Class. Type 032 for purchasing documents (Release Strategy)."},a:1},
+{cat:"master",fr:{q:"SPRO dans SAP est :",o:["Un mouvement de stock","La transaction de customizing (configuration du système)","Un rapport de stock","Un type de facture"],e:"SPRO = IMG (Implementation Guide) = point d'entrée central pour toute la configuration SAP."},en:{q:"SPRO in SAP is:",o:["A stock movement","The customizing transaction (system configuration)","A stock report","An invoice type"],e:"SPRO = IMG (Implementation Guide) = central entry point for all SAP configuration."},a:1},
+{cat:"master",fr:{q:"MM06 dans SAP est utilisé pour :",o:["Créer une matière","Modifier une matière","Marquer une matière pour suppression","Afficher une matière"],e:"MM06 = Marquer un article pour suppression (Deletion Flag)."},en:{q:"MM06 in SAP is used to:",o:["Create a material","Modify a material","Flag a material for deletion","Display a material"],e:"MM06 = Flag a material for deletion."},a:2},
+{cat:"master",fr:{q:"SAP Ariba est :",o:["Un module SAP pour la comptabilité","La plateforme cloud SAP pour le sourcing stratégique","Un type de mouvement de stock","Un rapport SAP"],e:"SAP Ariba = plateforme cloud de sourcing stratégique et réseau fournisseurs."},en:{q:"SAP Ariba is:",o:["A SAP module for accounting","The SAP cloud platform for strategic sourcing","A stock movement type","A SAP report"],e:"SAP Ariba = cloud platform for strategic sourcing and vendor network."},a:1},
+{cat:"master",fr:{q:"La méthode SAP Activate est composée de combien de phases ?",o:["4 phases","5 phases","6 phases","8 phases"],e:"SAP Activate = 6 phases : Discover, Prepare, Explore, Realize, Deploy, Run."},en:{q:"The SAP Activate methodology consists of how many phases?",o:["4 phases","5 phases","6 phases","8 phases"],e:"SAP Activate = 6 phases: Discover, Prepare, Explore, Realize, Deploy, Run."},a:2},
+{cat:"master",fr:{q:"OTD dans les KPIs achats signifie :",o:["Order Transfer Date","On-Time Delivery (taux livraisons dans les délais)","Overall Transaction Data","Order to Deliver"],e:"OTD = On-Time Delivery = % de livraisons fournisseurs réalisées dans les délais. Cible typique : > 95%."},en:{q:"OTD in purchasing KPIs means:",o:["Order Transfer Date","On-Time Delivery (vendor delivery timeliness)","Overall Transaction Data","Order to Deliver"],e:"OTD = On-Time Delivery = % of vendor deliveries on time. Typical target: > 95%."},a:1},
+{cat:"master",fr:{q:"Le taux cible de factures bloquées en KPI achats est généralement :",o:["< 30%","< 15%","< 3%","< 50%"],e:"Le taux de factures bloquées (MRBR) devrait être < 3% du total des factures."},en:{q:"The target rate for blocked invoices in SAP purchasing KPIs is generally:",o:["< 30%","< 15%","< 3%","< 50%"],e:"The blocked invoice rate should be < 3% of total invoices."},a:2},
+
+// ── T-CODES ──────────────────────────────────────────────────────────────────
+{cat:"tcodes",fr:{q:"T-Code signifie dans SAP :",o:["Technical Coding","Transaction Code — accès direct à une fonction","Total Control","Transfer Code"],e:"T-Code = Transaction Code. Raccourci pour accéder à une fonction SAP."},en:{q:"T-Code in SAP stands for:",o:["Technical Coding","Transaction Code — direct access to a function","Total Control","Transfer Code"],e:"T-Code = Transaction Code. A shortcut to access any SAP function."},a:1},
+{cat:"tcodes",fr:{q:"Quel T-Code crée une DA ?",o:["ME21N","ME51N","MIGO","MIRO"],e:"ME51N = Créer Demande d'Achat."},en:{q:"Which T-Code creates a PR?",o:["ME21N","ME51N","MIGO","MIRO"],e:"ME51N = Create Purchase Requisition."},a:1},
+{cat:"tcodes",fr:{q:"Quel T-Code crée une PO ?",o:["ME51N","ME22N","ME21N","ME23N"],e:"ME21N = Créer Commande d'Achat (PO)."},en:{q:"Which T-Code creates a PO?",o:["ME51N","ME22N","ME21N","ME23N"],e:"ME21N = Create Purchase Order."},a:2},
+{cat:"tcodes",fr:{q:"MIGO est utilisé pour :",o:["Facture","PO","Tous mouvements de stock","Fournisseurs"],e:"MIGO = tous les mouvements : réceptions, sorties, transferts, annulations."},en:{q:"MIGO is used for:",o:["Invoices","POs","All stock movements","Vendors"],e:"MIGO = all movements: receipts, issues, transfers, cancellations."},a:2},
+{cat:"tcodes",fr:{q:"MMBE affiche :",o:["PO ouvertes","Aperçu des stocks","Factures en attente","Fournisseurs actifs"],e:"MMBE = Aperçu complet des stocks."},en:{q:"MMBE displays:",o:["Open POs","Stock overview","Pending invoices","Active vendors"],e:"MMBE = Complete stock overview."},a:1},
+{cat:"tcodes",fr:{q:"MB51 affiche :",o:["Fournisseurs","Historique mouvements de stock","ME2N","MIRO"],e:"MB51 = Documents Matière. Historique de tous les mouvements."},en:{q:"MB51 displays:",o:["Vendors","Stock movement history","ME2N","MIRO"],e:"MB51 = Material Documents. History of all movements."},a:1},
+{cat:"tcodes",fr:{q:"MRBR est utilisé pour :",o:["Créer réception","Libérer factures bloquées","Modifier PO","Voir stocks"],e:"MRBR = Release Blocked Invoices."},en:{q:"MRBR is used for:",o:["Creating receipts","Releasing blocked invoices","Modifying POs","Viewing stock"],e:"MRBR = Release Blocked Invoices."},a:1},
+{cat:"tcodes",fr:{q:"ME11 crée :",o:["Un fournisseur","Un Inforecord d'achat","Une PO","Une DA"],e:"ME11 = Créer Inforecord (fiche conditions d'achat fournisseur/matière)."},en:{q:"ME11 creates:",o:["A vendor","A purchasing Inforecord","A PO","A PR"],e:"ME11 = Create Inforecord (vendor/material purchasing conditions)."},a:1},
+{cat:"tcodes",fr:{q:"MI01 crée :",o:["Un mouvement stock","Un document inventaire physique","Une PO","Une facture"],e:"MI01 = Créer document d'inventaire physique."},en:{q:"MI01 creates:",o:["A stock movement","A physical inventory document","A PO","An invoice"],e:"MI01 = Create physical inventory document."},a:1},
+{cat:"tcodes",fr:{q:"ME80FN dans SAP est utilisé pour :",o:["Créer une PO","Analyse générale des achats (rapport ALV)","Configurer les tolérances","Afficher les stocks"],e:"ME80FN = Analyse générale des achats. Rapport ALV multi-critères."},en:{q:"ME80FN in SAP is used to:",o:["Create a PO","General purchasing analysis (ALV report)","Configure tolerances","Display stock"],e:"ME80FN = General purchasing analysis. Multi-criteria ALV report."},a:1},
+{cat:"tcodes",fr:{q:"Quelle app SAP Fiori remplace ME21N/ME22N/ME23N ?",o:["My Inbox","Approve Purchase Orders","Manage Purchase Orders","Material Stock"],e:"'Manage Purchase Orders' est l'app Fiori qui remplace ME21N, ME22N et ME23N."},en:{q:"Which SAP Fiori app replaces ME21N/ME22N/ME23N?",o:["My Inbox","Approve Purchase Orders","Manage Purchase Orders","Material Stock"],e:"'Manage Purchase Orders' is the Fiori app replacing ME21N, ME22N and ME23N."},a:2},
+{cat:"tcodes",fr:{q:"'My Inbox' dans SAP Fiori est utilisé pour :",o:["Voir les stocks","Gérer toutes les tâches d'approbation workflow centralisées","Créer des PO","Afficher les factures"],e:"My Inbox = tableau de bord centralisé de toutes les tâches d'approbation workflow."},en:{q:"'My Inbox' in SAP Fiori is used to:",o:["View stock","Manage all centralized approval tasks (workflow)","Create POs","Display invoices"],e:"My Inbox = centralized dashboard for all workflow approval tasks."},a:1},,
+// ── SD – COMMANDES CLIENT (Order to Cash) ───────────────────────────────────
+{cat:"sd_order",fr:{q:"Quelle transaction crée une commande client dans SAP SD ?",o:["ME21N","VA01","MIGO","FB01"],e:"VA01 = Créer une commande client (Sales Order). VA02 = Modifier, VA03 = Afficher."},en:{q:"Which transaction creates a sales order in SAP SD?",o:["ME21N","VA01","MIGO","FB01"],e:"VA01 = Create Sales Order. VA02 = Change, VA03 = Display."},a:1},
+
+{cat:"sd_order",fr:{q:"VA02 dans SAP SD est utilisé pour :",o:["Créer une commande client","Modifier une commande client existante","Afficher une commande client","Créer un devis"],e:"VA02 = Modifier une commande client. VA01 = Créer, VA03 = Afficher."},en:{q:"VA02 in SAP SD is used to:",o:["Create a sales order","Change an existing sales order","Display a sales order","Create a quotation"],e:"VA02 = Change a Sales Order. VA01 = Create, VA03 = Display."},a:1},
+
+{cat:"sd_order",fr:{q:"Quel est l'ordre correct du processus Order-to-Cash (O2C) dans SAP SD ?",o:["Livraison → Commande → Facture → Paiement","Commande → Livraison → Facturation → Paiement","Facture → Commande → Livraison → Paiement","Commande → Facture → Livraison → Paiement"],e:"O2C : Commande Client (VA01) → Livraison (VL01N) → Facturation (VF01) → Paiement FI."},en:{q:"What is the correct Order-to-Cash (O2C) process order in SAP SD?",o:["Delivery → Order → Invoice → Payment","Order → Delivery → Billing → Payment","Invoice → Order → Delivery → Payment","Order → Invoice → Delivery → Payment"],e:"O2C: Sales Order (VA01) → Delivery (VL01N) → Billing (VF01) → Payment FI."},a:1},
+
+{cat:"sd_order",fr:{q:"VA05 dans SAP SD affiche :",o:["Les livraisons ouvertes","La liste des commandes clients","Les factures clients","Les devis"],e:"VA05 = Liste des commandes clients avec filtres avancés."},en:{q:"VA05 in SAP SD displays:",o:["Open deliveries","Sales order list","Customer invoices","Quotations"],e:"VA05 = Sales order list with advanced filters."},a:1},
+
+{cat:"sd_order",fr:{q:"Dans SAP SD, un devis (Quotation) est créé avec :",o:["VA01","VA21","VB01","VL01N"],e:"VA21 = Créer un devis (Quotation). VA22 = Modifier, VA23 = Afficher."},en:{q:"In SAP SD, a quotation is created with:",o:["VA01","VA21","VB01","VL01N"],e:"VA21 = Create a Quotation. VA22 = Change, VA23 = Display."},a:1},
+
+{cat:"sd_order",fr:{q:"Le type de document 'OR' dans SAP SD représente :",o:["Un retour client","Une commande standard","Un avoir","Un transfert"],e:"OR = Standard Order = Type de commande client standard dans SAP SD."},en:{q:"Document type 'OR' in SAP SD represents:",o:["A customer return","A standard order","A credit memo","A transfer"],e:"OR = Standard Order = Standard sales order document type in SAP SD."},a:1},
+
+{cat:"sd_order",fr:{q:"Dans SAP SD, le Client Donneur d'Ordre (Sold-to Party) est :",o:["Le client qui reçoit la marchandise","Le client qui passe la commande","Le client qui paie la facture","Le transporteur"],e:"Sold-to Party = client qui passe la commande. Ship-to = qui reçoit, Bill-to = qui est facturé, Payer = qui paie."},en:{q:"In SAP SD, the Sold-to Party is:",o:["The customer who receives goods","The customer who places the order","The customer who pays the invoice","The carrier"],e:"Sold-to Party = customer who places the order. Ship-to = receives goods, Bill-to = invoiced, Payer = pays."},a:1},
+
+{cat:"sd_order",fr:{q:"VKM1 dans SAP SD est utilisé pour :",o:["Créer une commande","Libérer les commandes bloquées crédit","Créer une livraison","Facturer un client"],e:"VKM1 = Libérer les commandes bloquées pour crédit insuffisant (Credit Management)."},en:{q:"VKM1 in SAP SD is used to:",o:["Create an order","Release credit-blocked orders","Create a delivery","Bill a customer"],e:"VKM1 = Release orders blocked due to insufficient credit (Credit Management)."},a:1},
+
+// ── SD – LIVRAISONS ──────────────────────────────────────────────────────────
+{cat:"sd_delivery",fr:{q:"Quelle transaction crée une livraison sortante dans SAP SD ?",o:["VA01","VF01","VL01N","VT01N"],e:"VL01N = Créer une livraison sortante (Outbound Delivery)."},en:{q:"Which transaction creates an outbound delivery in SAP SD?",o:["VA01","VF01","VL01N","VT01N"],e:"VL01N = Create Outbound Delivery."},a:2},
+
+{cat:"sd_delivery",fr:{q:"VL02N dans SAP SD est utilisé pour :",o:["Créer une livraison","Modifier une livraison sortante existante","Créer une facture","Afficher une commande"],e:"VL02N = Modifier une livraison sortante (Outbound Delivery)."},en:{q:"VL02N in SAP SD is used to:",o:["Create a delivery","Change an existing outbound delivery","Create an invoice","Display an order"],e:"VL02N = Change an Outbound Delivery."},a:1},
+
+{cat:"sd_delivery",fr:{q:"VL10B dans SAP SD est utilisé pour :",o:["Créer une livraison individuelle","Créer des livraisons en masse depuis les commandes","Facturer en masse","Afficher les stocks"],e:"VL10B = Création collective de livraisons depuis les commandes clients ouvertes."},en:{q:"VL10B in SAP SD is used to:",o:["Create an individual delivery","Batch create deliveries from orders","Mass billing","Display stock"],e:"VL10B = Collective delivery creation from open sales orders."},a:1},
+
+{cat:"sd_delivery",fr:{q:"Le prélèvement (Picking) dans SAP SD signifie :",o:["Créer la facture client","Prélever physiquement les marchandises dans l'entrepôt pour la livraison","Enregistrer un paiement","Créer la commande"],e:"Le Picking = prélèvement physique des articles dans l'entrepôt avant expédition. Confirmé dans VL02N."},en:{q:"Picking in SAP SD means:",o:["Creating the customer invoice","Physically picking goods from warehouse for delivery","Recording a payment","Creating the order"],e:"Picking = physical picking of items from warehouse before shipment. Confirmed in VL02N."},a:1},
+
+{cat:"sd_delivery",fr:{q:"VL09 dans SAP SD est utilisé pour :",o:["Créer une livraison","Annuler un bon de livraison","Créer une facture","Modifier une commande"],e:"VL09 = Annuler le mouvement de marchandises (PGI) d'une livraison sortante."},en:{q:"VL09 in SAP SD is used to:",o:["Create a delivery","Cancel a delivery document","Create an invoice","Modify an order"],e:"VL09 = Cancel the goods issue (PGI) of an outbound delivery."},a:1},
+
+{cat:"sd_delivery",fr:{q:"PGI (Post Goods Issue) dans SAP SD signifie :",o:["Créer une facture","Comptabilisation de la sortie de stock lors de l'expédition","Réception client","Annuler une livraison"],e:"PGI = Post Goods Issue. Sortie de stock comptabilisée lors de l'expédition. Génère mouvement 601 dans MM."},en:{q:"PGI (Post Goods Issue) in SAP SD means:",o:["Create an invoice","Post the stock issue upon shipment","Customer receipt","Cancel a delivery"],e:"PGI = Post Goods Issue. Stock reduction posted at shipment. Generates movement 601 in MM."},a:1},
+
+// ── SD – FACTURATION ─────────────────────────────────────────────────────────
+{cat:"sd_delivery",fr:{q:"VF01 dans SAP SD est utilisé pour :",o:["Créer une commande client","Créer une livraison","Créer une facture client (Billing Document)","Modifier une commande"],e:"VF01 = Créer un document de facturation (Billing Document / Invoice client)."},en:{q:"VF01 in SAP SD is used to:",o:["Create a sales order","Create a delivery","Create a customer billing document","Modify an order"],e:"VF01 = Create a Billing Document (Customer Invoice)."},a:2},
+
+{cat:"sd_delivery",fr:{q:"VF04 dans SAP SD est utilisé pour :",o:["Créer une facture individuelle","Facturation collective (masse) de plusieurs livraisons","Annuler une facture","Modifier une livraison"],e:"VF04 = Facturation collective. Permet de facturer plusieurs livraisons en une seule opération."},en:{q:"VF04 in SAP SD is used to:",o:["Create an individual invoice","Mass billing of multiple deliveries","Cancel an invoice","Modify a delivery"],e:"VF04 = Mass billing. Allows billing multiple deliveries in one operation."},a:1},
+
+{cat:"sd_delivery",fr:{q:"Dans SAP SD, un avoir client (Credit Memo) est créé avec :",o:["VA01 type OR","VA01 type G2","VF01","VL01N"],e:"Type G2 = Credit Memo (Avoir client). Créé via VA01 avec type de document G2."},en:{q:"In SAP SD, a customer credit memo is created with:",o:["VA01 type OR","VA01 type G2","VF01","VL01N"],e:"Type G2 = Credit Memo. Created via VA01 with document type G2."},a:1},
+
+{cat:"sd_delivery",fr:{q:"Le mouvement de stock 601 dans SAP MM est déclenché par :",o:["Une réception PO","Une sortie stock SD (PGI lors d'une livraison client)","Un transfert inter-sites","Un inventaire"],e:"601 = Sortie pour livraison client (SD). Déclenché automatiquement lors du PGI dans SD."},en:{q:"Stock movement 601 in SAP MM is triggered by:",o:["A PO receipt","An SD goods issue (PGI on customer delivery)","An inter-plant transfer","An inventory"],e:"601 = Goods issue for customer delivery (SD). Automatically triggered by PGI in SD."},a:1},
+
+// ── SD – DONNÉES DE BASE ─────────────────────────────────────────────────────
+{cat:"sd_order",fr:{q:"XD01 dans SAP SD est utilisé pour :",o:["Créer un fournisseur","Créer un client (Customer Master)","Créer une commande","Créer un article"],e:"XD01 = Créer un client. XD02 = Modifier, XD03 = Afficher. Dans S/4HANA, remplacé par BP."},en:{q:"XD01 in SAP SD is used to:",o:["Create a vendor","Create a customer (Customer Master)","Create an order","Create a material"],e:"XD01 = Create Customer. XD02 = Change, XD03 = Display. In S/4HANA, replaced by BP."},a:1},
+
+{cat:"sd_order",fr:{q:"Dans SAP S/4HANA, XD01/XD02 (Client) est remplacé par :",o:["ME21N","Transaction BP (Business Partner)","MM01","MIGO"],e:"Dans S/4HANA, le Business Partner (BP) remplace à la fois XD01 (client) et XK01/FK01 (fournisseur)."},en:{q:"In SAP S/4HANA, XD01/XD02 (Customer) is replaced by:",o:["ME21N","Transaction BP (Business Partner)","MM01","MIGO"],e:"In S/4HANA, the Business Partner (BP) replaces both XD01 (customer) and XK01/FK01 (vendor)."},a:1},
+
+{cat:"sd_order",fr:{q:"VD51 dans SAP SD est utilisé pour :",o:["Créer un client","Créer un Inforecord client/matière","Créer une commande","Afficher les livraisons"],e:"VD51 = Créer un Listing/Exclusion (Customer Material Info Record – CMIR) pour un client/matière."},en:{q:"VD51 in SAP SD is used to:",o:["Create a customer","Create a customer/material info record","Create an order","Display deliveries"],e:"VD51 = Create a Customer Material Info Record (CMIR) / Listing-Exclusion."},a:1},
+{cat:"fi_gl",fr:{q:"FB50 dans SAP FI est utilisé pour :",o:["Créer un fournisseur","Saisie simplifiée d'une pièce comptable GL","Payer un fournisseur","Afficher un bilan"],e:"FB50 = Saisie simplifiée de pièce GL (General Ledger). L'écran le plus utilisé pour les écritures manuelles."},en:{q:"FB50 in SAP FI is used to:",o:["Create a vendor","Simplified posting of a GL document","Pay a vendor","Display a balance sheet"],e:"FB50 = Simplified GL document entry. The most commonly used screen for manual journal entries."},a:1},
+
+{cat:"fi_gl",fr:{q:"La clé de comptabilisation 40 dans SAP FI signifie :",o:["Crédit compte GL","Débit compte GL","Débit compte fournisseur","Crédit compte client"],e:"Clé 40 = Débit sur un compte GL. Clé 50 = Crédit sur un compte GL."},en:{q:"Posting key 40 in SAP FI means:",o:["Credit GL account","Debit GL account","Debit vendor account","Credit customer account"],e:"Key 40 = Debit on a GL account. Key 50 = Credit on a GL account."},a:1},
+
+{cat:"fi_gl",fr:{q:"FS10N dans SAP FI affiche :",o:["Les postes individuels d'un fournisseur","Le solde d'un compte GL par période","Le bilan de la société","La liste des virements"],e:"FS10N = Afficher le solde d'un compte GL par période avec cumuls."},en:{q:"FS10N in SAP FI displays:",o:["Individual vendor items","The balance of a GL account by period","The company balance sheet","The list of transfers"],e:"FS10N = Display GL account balance by period with cumulative totals."},a:1},
+
+{cat:"fi_gl",fr:{q:"FBL3N dans SAP FI affiche :",o:["Les soldes des comptes GL","Les postes individuels (détail des écritures) d'un compte GL","Les factures fournisseurs","Le bilan"],e:"FBL3N = Postes individuels d'un compte GL (ouverts, compensés ou tous)."},en:{q:"FBL3N in SAP FI displays:",o:["GL account balances","Individual items (posting details) of a GL account","Vendor invoices","The balance sheet"],e:"FBL3N = Individual line items of a GL account (open, cleared, or all)."},a:1},
+
+{cat:"fi_gl",fr:{q:"FB08 dans SAP FI est utilisé pour :",o:["Créer une écriture GL","Modifier une écriture GL","Annuler un document comptable","Payer un fournisseur"],e:"FB08 = Annuler un document comptable par contrepassation."},en:{q:"FB08 in SAP FI is used to:",o:["Create a GL entry","Modify a GL entry","Reverse an accounting document","Pay a vendor"],e:"FB08 = Reverse an accounting document."},a:2},
+
+{cat:"fi_gl",fr:{q:"OB52 dans SAP FI est la transaction pour :",o:["Créer un plan comptable","Ouvrir et fermer les périodes comptables","Créer des conditions de paiement","Définir les codes TVA"],e:"OB52 = Ouvrir/fermer les périodes comptables. Essentiel pour le contrôle de la clôture."},en:{q:"OB52 in SAP FI is the transaction for:",o:["Creating a chart of accounts","Opening and closing accounting periods","Creating payment terms","Defining tax codes"],e:"OB52 = Open/close accounting periods. Essential for period-end control."},a:1},
+
+{cat:"fi_gl",fr:{q:"FBD1 dans SAP FI est utilisé pour :",o:["Créer une facture fournisseur","Créer une pièce récurrente (modèle exécuté automatiquement)","Comptabiliser un amortissement","Saisir un encaissement"],e:"FBD1 = Créer une pièce récurrente. F.14 = Exécuter les pièces récurrentes."},en:{q:"FBD1 in SAP FI is used to:",o:["Create a vendor invoice","Create a recurring document (automatically executed template)","Post depreciation","Record a customer receipt"],e:"FBD1 = Create a recurring document. F.14 = Execute recurring documents."},a:1},
+
+{cat:"fi_gl",fr:{q:"F.14 dans SAP FI est utilisé pour :",o:["Créer une pièce récurrente","Exécuter les pièces récurrentes","Effectuer le report des soldes","Évaluer les devises"],e:"F.14 = Exécuter les pièces récurrentes créées via FBD1."},en:{q:"F.14 in SAP FI is used to:",o:["Create a recurring document","Execute recurring documents","Perform balance carryforward","Evaluate foreign currencies"],e:"F.14 = Execute recurring documents created with FBD1."},a:1},
+
+{cat:"fi_gl",fr:{q:"F-03 dans SAP FI est utilisé pour :",o:["Saisir une facture","Compensation (lettrage) manuelle de postes GL","Payer un fournisseur","Créer un compte GL"],e:"F-03 = Compensation manuelle de postes GL. F.13 = Compensation automatique."},en:{q:"F-03 in SAP FI is used to:",o:["Enter an invoice","Manual clearing of GL line items","Pay a vendor","Create a GL account"],e:"F-03 = Manual GL clearing. F.13 = Automatic clearing."},a:1},
+
+{cat:"fi_gl",fr:{q:"Dans SAP S/4HANA, la table ACDOCA est appelée :",o:["Table des mouvements de stock","Universal Journal (fusion FI + CO)","Table des commandes d'achat","Table des immobilisations"],e:"ACDOCA = Universal Journal dans S/4HANA. Remplace BKPF, BSEG, BSIS, BSAS et toutes les tables CO."},en:{q:"In SAP S/4HANA, the table ACDOCA is called:",o:["Stock movement table","Universal Journal (FI + CO merged)","Purchase order table","Fixed asset table"],e:"ACDOCA = Universal Journal in S/4HANA. Replaces BKPF, BSEG, BSIS, BSAS and all CO tables."},a:1},
+
+{cat:"fi_gl",fr:{q:"FAGLGVTR dans SAP FI est utilisé pour :",o:["Évaluer les devises étrangères","Report des soldes GL en fin d'exercice","Exécuter les amortissements","Ouvrir les périodes"],e:"FAGLGVTR = Report des soldes GL (New GL). Remplace F.16 de l'ECC."},en:{q:"FAGLGVTR in SAP FI is used to:",o:["Evaluate foreign currencies","GL balance carryforward at year-end","Run depreciation","Open periods"],e:"FAGLGVTR = GL balance carryforward (New GL). Replaces F.16 from ECC."},a:1},
+
+{cat:"fi_gl",fr:{q:"F.13 dans SAP FI est utilisé pour :",o:["Créer des pièces récurrentes","Compensation automatique des postes ouverts","Report des soldes","Ouvrir les périodes"],e:"F.13 = Programme de compensation automatique. Compense les postes ouverts selon les critères définis dans OB74."},en:{q:"F.13 in SAP FI is used to:",o:["Create recurring documents","Automatic clearing of open items","Balance carryforward","Open periods"],e:"F.13 = Automatic clearing program. Clears open items based on criteria defined in OB74."},a:1},
+
+// ── FI-AP : COMPTABILITÉ FOURNISSEURS ────────────────────────────────────────
+{cat:"fi_ap",fr:{q:"FB60 dans SAP FI est utilisé pour :",o:["Payer un fournisseur","Saisir une facture fournisseur (sans référence PO)","Afficher les postes fournisseur","Créer un fournisseur"],e:"FB60 = Enregistrement d'une facture fournisseur FI (sans référence commande MM)."},en:{q:"FB60 in SAP FI is used to:",o:["Pay a vendor","Enter a vendor invoice (without PO reference)","Display vendor items","Create a vendor"],e:"FB60 = Record a vendor invoice in FI (without MM purchase order reference)."},a:1},
+
+{cat:"fi_ap",fr:{q:"F110 dans SAP FI est utilisé pour :",o:["Créer une facture fournisseur","Programme de paiement automatique fournisseurs","Saisir un acompte","Relancer les clients"],e:"F110 = Programme de paiement automatique (Automatic Payment Program). Gère les paiements fournisseurs en masse."},en:{q:"F110 in SAP FI is used to:",o:["Create a vendor invoice","Automatic payment program for vendors","Enter a down payment","Dunning customers"],e:"F110 = Automatic Payment Program. Manages mass vendor payments."},a:1},
+
+{cat:"fi_ap",fr:{q:"FBZP dans SAP FI est la transaction pour :",o:["Afficher les factures fournisseurs","Configurer le programme de paiement automatique","Créer des conditions de paiement","Exécuter les paiements"],e:"FBZP = Configuration centrale du programme de paiement automatique F110 (méthodes, banques, formats)."},en:{q:"FBZP in SAP FI is the transaction for:",o:["Displaying vendor invoices","Configuring the automatic payment program","Creating payment terms","Executing payments"],e:"FBZP = Central configuration of the automatic payment program F110 (methods, banks, formats)."},a:1},
+
+{cat:"fi_ap",fr:{q:"FBL1N dans SAP FI affiche :",o:["Les soldes GL","Les postes individuels fournisseur (postes ouverts, compensés)","Le bilan","La balance âgée clients"],e:"FBL1N = Postes individuels fournisseur : liste détaillée de toutes les écritures sur un compte fournisseur."},en:{q:"FBL1N in SAP FI displays:",o:["GL balances","Individual vendor items (open, cleared)","The balance sheet","Customer aged balance"],e:"FBL1N = Individual vendor line items: detailed list of all postings on a vendor account."},a:1},
+
+{cat:"fi_ap",fr:{q:"F-53 dans SAP FI est utilisé pour :",o:["Saisir une facture fournisseur","Paiement manuel fournisseur","Relancer un fournisseur","Créer un fournisseur"],e:"F-53 = Paiement manuel fournisseur avec compensation automatique des factures."},en:{q:"F-53 in SAP FI is used to:",o:["Enter a vendor invoice","Manual vendor payment","Dun a vendor","Create a vendor"],e:"F-53 = Manual vendor payment with automatic invoice clearing."},a:1},
+
+{cat:"fi_ap",fr:{q:"F-44 dans SAP FI est utilisé pour :",o:["Saisir une facture","Compensation (lettrage) manuelle de postes fournisseur","Payer un fournisseur","Créer un avoir"],e:"F-44 = Compensation manuelle des postes fournisseur (ex: rapprocher un avoir avec une facture)."},en:{q:"F-44 in SAP FI is used to:",o:["Enter an invoice","Manual clearing of vendor line items","Pay a vendor","Create a credit memo"],e:"F-44 = Manual clearing of vendor line items (e.g., match a credit memo with an invoice)."},a:1},
+
+{cat:"fi_ap",fr:{q:"La clé de comptabilisation 31 dans SAP FI signifie :",o:["Débit compte GL","Crédit compte GL","Crédit compte fournisseur (enregistrement facture)","Débit compte client"],e:"Clé 31 = Crédit fournisseur. Utilisée pour enregistrer une facture fournisseur (poste créditeur fournisseur)."},en:{q:"Posting key 31 in SAP FI means:",o:["Debit GL account","Credit GL account","Credit vendor account (invoice recording)","Debit customer account"],e:"Key 31 = Credit vendor. Used to record a vendor invoice (vendor credit posting)."},a:2},
+
+{cat:"fi_ap",fr:{q:"S_ALR_87012083 dans SAP FI affiche :",o:["La balance générale des comptes","La balance âgée fournisseurs","La liste des immobilisations","Le bilan"],e:"S_ALR_87012083 = Balance âgée fournisseurs (Vendor Aged Balance). Analyse les dettes par ancienneté d'échéance."},en:{q:"S_ALR_87012083 in SAP FI displays:",o:["The general account balance","The vendor aged balance","The fixed asset list","The balance sheet"],e:"S_ALR_87012083 = Vendor Aged Balance. Analyzes payables by due date aging."},a:1},
+
+{cat:"fi_ap",fr:{q:"OBB8 dans SAP FI est utilisé pour :",o:["Définir les codes TVA","Configurer les conditions de paiement (délais, escomptes)","Définir les types de documents","Ouvrir les périodes"],e:"OBB8 = Configurer les conditions de paiement (ex: ZB01 = 30 jours net, ZB02 = 2% 10j / net 30j)."},en:{q:"OBB8 in SAP FI is used to:",o:["Define tax codes","Configure payment terms (deadlines, discounts)","Define document types","Open periods"],e:"OBB8 = Configure payment terms (e.g., ZB01 = 30 days net, ZB02 = 2% 10 days / net 30 days)."},a:1},
+
+// ── FI-AR : COMPTABILITÉ CLIENTS ─────────────────────────────────────────────
+{cat:"fi_ar",fr:{q:"FB70 dans SAP FI est utilisé pour :",o:["Payer un fournisseur","Encaisser un client","Saisir une facture client manuelle","Créer un compte client"],e:"FB70 = Enregistrement d'une facture client manuelle en FI."},en:{q:"FB70 in SAP FI is used to:",o:["Pay a vendor","Receive a customer payment","Enter a manual customer invoice","Create a customer account"],e:"FB70 = Record a manual customer invoice in FI."},a:2},
+
+{cat:"fi_ar",fr:{q:"F-28 dans SAP FI est utilisé pour :",o:["Saisir une facture client","Encaissement client (paiement reçu)","Créer un avoir client","Relancer un client"],e:"F-28 = Encaissement client avec compensation automatique des factures."},en:{q:"F-28 in SAP FI is used to:",o:["Enter a customer invoice","Customer incoming payment","Create a customer credit memo","Dun a customer"],e:"F-28 = Customer incoming payment with automatic invoice clearing."},a:1},
+
+{cat:"fi_ar",fr:{q:"F150 dans SAP FI est utilisé pour :",o:["Payer les fournisseurs","Programme de relance automatique des clients","Évaluer les devises","Enregistrer les amortissements"],e:"F150 = Programme de relance (Dunning). Génère des lettres de relance pour les clients en retard de paiement."},en:{q:"F150 in SAP FI is used to:",o:["Pay vendors","Automatic customer dunning program","Evaluate currencies","Record depreciation"],e:"F150 = Dunning program. Generates dunning letters for overdue customer payments."},a:1},
+
+{cat:"fi_ar",fr:{q:"FBL5N dans SAP FI affiche :",o:["Les postes GL","Les postes individuels client (postes ouverts, compensés)","La balance générale","Les immobilisations"],e:"FBL5N = Postes individuels client : liste détaillée de toutes les écritures sur un compte client."},en:{q:"FBL5N in SAP FI displays:",o:["GL items","Individual customer items (open, cleared)","The general balance","Fixed assets"],e:"FBL5N = Individual customer line items: detailed list of all postings on a customer account."},a:1},
+
+{cat:"fi_ar",fr:{q:"S_ALR_87012176 dans SAP FI affiche :",o:["Les soldes fournisseurs","La balance âgée clients","Le registre des immobilisations","Le bilan"],e:"S_ALR_87012176 = Balance âgée clients (Customer Aged Balance). Analyse les créances par ancienneté."},en:{q:"S_ALR_87012176 in SAP FI displays:",o:["Vendor balances","Customer aged balance","The fixed asset register","The balance sheet"],e:"S_ALR_87012176 = Customer Aged Balance. Analyzes receivables by aging."},a:1},
+
+{cat:"fi_ar",fr:{q:"FD32 dans SAP FI est utilisé pour :",o:["Créer un client","Modifier la limite de crédit d'un client","Afficher les factures clients","Relancer un client"],e:"FD32 = Modifier les données de crédit d'un client (limite de crédit, groupe de risque)."},en:{q:"FD32 in SAP FI is used to:",o:["Create a customer","Modify a customer's credit limit","Display customer invoices","Dun a customer"],e:"FD32 = Modify customer credit data (credit limit, risk group)."},a:1},
+
+// ── FI-AA : COMPTABILITÉ DES IMMOBILISATIONS ─────────────────────────────────
+{cat:"fi_aa",fr:{q:"AS01 dans SAP FI est utilisé pour :",o:["Exécuter les amortissements","Créer une fiche immobilisation","Afficher une immobilisation","Cession d'immobilisation"],e:"AS01 = Créer une fiche immobilisation. AS02 = Modifier, AS03 = Afficher."},en:{q:"AS01 in SAP FI is used to:",o:["Run depreciation","Create a fixed asset master record","Display a fixed asset","Retire an asset"],e:"AS01 = Create a fixed asset master record. AS02 = Change, AS03 = Display."},a:1},
+
+{cat:"fi_aa",fr:{q:"AFAB dans SAP FI est utilisé pour :",o:["Créer une immobilisation","Exécuter le calcul et la comptabilisation des amortissements","Céder une immobilisation","Définir les classes d'immobilisations"],e:"AFAB = Exécution des amortissements planifiés (mensuelle). Génère les écritures Dr Dotation / Cr Amort. cumulé."},en:{q:"AFAB in SAP FI is used to:",o:["Create a fixed asset","Run depreciation calculation and posting","Retire a fixed asset","Define asset classes"],e:"AFAB = Run planned depreciation (monthly). Generates Dr Depreciation expense / Cr Accumulated depreciation."},a:1},
+
+{cat:"fi_aa",fr:{q:"AW01N dans SAP FI est :",o:["Transaction de création d'immobilisation","Asset Explorer : outil complet de consultation d'une immobilisation","Transaction de cession","Programme d'amortissement"],e:"AW01N = Asset Explorer. Vue complète d'une immobilisation : valeurs, mouvements, tableau d'amortissement."},en:{q:"AW01N in SAP FI is:",o:["Asset creation transaction","Asset Explorer: complete asset display tool","Retirement transaction","Depreciation program"],e:"AW01N = Asset Explorer. Complete view of an asset: values, movements, depreciation schedule."},a:1},
+
+{cat:"fi_aa",fr:{q:"F-90 dans SAP FI est utilisé pour :",o:["Exécuter les amortissements","Acquisition d'une immobilisation avec fournisseur","Céder une immobilisation","Créer un compte GL"],e:"F-90 = Acquisition d'immobilisation avec fournisseur (génère simultanément la dette fournisseur et l'entrée immo)."},en:{q:"F-90 in SAP FI is used to:",o:["Run depreciation","Acquire a fixed asset with vendor","Retire a fixed asset","Create a GL account"],e:"F-90 = Fixed asset acquisition with vendor (simultaneously creates the vendor liability and asset entry)."},a:1},
+
+{cat:"fi_aa",fr:{q:"AJAB dans SAP FI est utilisé pour :",o:["Exécuter les amortissements","Ouvrir le nouvel exercice pour les immobilisations","Céder une immobilisation","Créer des classes d'immobilisations"],e:"AJAB = Changement d'exercice pour les immobilisations (Asset Accounting). Ouvre le nouvel exercice."},en:{q:"AJAB in SAP FI is used to:",o:["Run depreciation","Open the new fiscal year for fixed assets","Retire a fixed asset","Create asset classes"],e:"AJAB = Asset Accounting fiscal year change. Opens the new fiscal year."},a:1},
+
+{cat:"fi_aa",fr:{q:"ABUMN dans SAP FI est utilisé pour :",o:["Exécuter les amortissements","Transfert de valeur entre deux immobilisations","Créer une immobilisation","Cession d'immobilisation"],e:"ABUMN = Transfert entre immobilisations (ex: reclassement d'un composant d'une immo à une autre)."},en:{q:"ABUMN in SAP FI is used to:",o:["Run depreciation","Transfer values between two fixed assets","Create a fixed asset","Retire a fixed asset"],e:"ABUMN = Asset-to-asset transfer (e.g., reclassify a component from one asset to another)."},a:1},
+
+{cat:"fi_aa",fr:{q:"AO90 dans SAP FI est utilisé pour :",o:["Créer des immobilisations","Définir la détermination des comptes GL pour les immobilisations","Exécuter les amortissements","Créer des classes"],e:"AO90 = Détermination des comptes GL pour les immobilisations (comptes acquisition, amort. cumulé, dotation, cession)."},en:{q:"AO90 in SAP FI is used to:",o:["Create fixed assets","Define GL account determination for fixed assets","Run depreciation","Create asset classes"],e:"AO90 = GL account determination for fixed assets (acquisition, accumulated depreciation, expense, retirement accounts)."},a:1},
+
+// ── FI - TAXES & STRUCTURE ────────────────────────────────────────────────────
+{cat:"fi_gl",fr:{q:"FTXP dans SAP FI est utilisé pour :",o:["Définir les conditions de paiement","Définir et gérer les codes TVA","Créer des comptes GL","Ouvrir les périodes comptables"],e:"FTXP = Définir les codes TVA (ex: V1 = TVA achats 18%, A1 = TVA ventes 18%)."},en:{q:"FTXP in SAP FI is used to:",o:["Define payment terms","Define and manage tax codes","Create GL accounts","Open accounting periods"],e:"FTXP = Define tax codes (e.g., V1 = Input tax 18%, A1 = Output tax 18%)."},a:1},
+
+{cat:"fi_gl",fr:{q:"OB40 dans SAP FI est utilisé pour :",o:["Définir les codes TVA","Affecter les comptes GL aux codes TVA (comptabilisation automatique)","Créer des fournisseurs","Ouvrir les périodes"],e:"OB40 = Affecter les comptes GL aux conditions de taxe (ex: TVA collectée → compte 44310000)."},en:{q:"OB40 in SAP FI is used to:",o:["Define tax codes","Assign GL accounts to tax codes (automatic posting)","Create vendors","Open periods"],e:"OB40 = Assign GL accounts to tax conditions (e.g., Output tax → account 44310000)."},a:1},
+
+{cat:"fi_gl",fr:{q:"OB13 dans SAP FI est utilisé pour :",o:["Créer une société","Définir le plan comptable","Ouvrir les périodes","Créer des conditions de paiement"],e:"OB13 = Définir un plan comptable (Chart of Accounts). OB62 = Affecter le plan comptable à une société."},en:{q:"OB13 in SAP FI is used to:",o:["Create a company code","Define the chart of accounts","Open periods","Create payment terms"],e:"OB13 = Define a Chart of Accounts. OB62 = Assign chart of accounts to a company code."},a:1},
+
+{cat:"fi_gl",fr:{q:"F.05 dans SAP FI est utilisé pour :",o:["Report des soldes","Évaluation des devises étrangères en fin de période","Exécuter les amortissements","Ouvrir les périodes"],e:"F.05 = Évaluation des devises étrangères (Foreign Currency Valuation). FAGL_FC_VAL dans S/4HANA."},en:{q:"F.05 in SAP FI is used to:",o:["Balance carryforward","Foreign currency valuation at period-end","Run depreciation","Open periods"],e:"F.05 = Foreign Currency Valuation. FAGL_FC_VAL in S/4HANA."},a:1},
+
+{cat:"fi_gl",fr:{q:"Dans SAP FI, la table BKPF contient :",o:["Les postes individuels des documents","Les en-têtes des documents comptables","Les données des fournisseurs","Les taux de change"],e:"BKPF = En-têtes des documents comptables (date, société, type, devise, référence). BSEG = Postes."},en:{q:"In SAP FI, table BKPF contains:",o:["Individual line items of documents","Headers of accounting documents","Vendor master data","Exchange rates"],e:"BKPF = Accounting document headers (date, company, type, currency, reference). BSEG = Line items."},a:1},
+
+{cat:"fi_gl",fr:{q:"MR11 dans SAP FI est utilisé pour :",o:["Saisir une facture MIRO","Maintenance du compte GR/IR (rapprochement réceptions/factures)","Ouvrir les périodes","Évaluer les devises"],e:"MR11 = Maintenance du compte GR/IR. Analyse et corrige les écarts entre réceptions MM et factures."},en:{q:"MR11 in SAP FI is used to:",o:["Enter a MIRO invoice","GR/IR account maintenance (reconcile goods receipts/invoices)","Open periods","Evaluate currencies"],e:"MR11 = GR/IR account maintenance. Analyzes and corrects discrepancies between MM receipts and invoices."},a:1}
+,
+// ── PM : OBJETS TECHNIQUES ─────────────────────────────────────────────────
+{cat:"pm_notif",fr:{q:"Dans SAP PM, quelle est la différence entre un poste technique (PT) et un équipement ?",o:["Le PT est mobile, l'équipement est fixe","Le PT représente un EMPLACEMENT (où), l'équipement un OBJET PHYSIQUE (quoi)","Le PT gère les coûts, l'équipement gère les stocks","Il n'y a aucune différence"],e:"PT = Functional Location = EMPLACEMENT (où la maintenance est faite). Équipement = objet physique individuel (ce qui est maintenu). Un équipement peut être déplacé d'un PT à un autre."},en:{q:"In SAP PM, what is the difference between a functional location (FL) and equipment?",o:["FL is mobile, equipment is fixed","FL represents a LOCATION (where), equipment represents a PHYSICAL OBJECT (what)","FL manages costs, equipment manages stock","There is no difference"],e:"FL = Functional Location = LOCATION (where maintenance is performed). Equipment = individual physical object (what is maintained). Equipment can be moved from one FL to another."},a:1},
+
+{cat:"pm_notif",fr:{q:"IL01 dans SAP PM est utilisé pour :",o:["Créer un ordre de maintenance","Créer un poste technique","Créer un équipement","Créer un avis de panne"],e:"IL01 = Créer un poste technique. IL02 = Modifier. IL03 = Afficher. IH01 = Afficher la structure."},en:{q:"IL01 in SAP PM is used to:",o:["Create a maintenance order","Create a functional location","Create equipment","Create a breakdown notification"],e:"IL01 = Create a functional location. IL02 = Change. IL03 = Display. IH01 = Display structure."},a:1},
+
+{cat:"pm_notif",fr:{q:"IE01 dans SAP PM est utilisé pour :",o:["Créer un poste technique","Créer un équipement","Créer un avis de maintenance","Créer une gamme"],e:"IE01 = Créer un équipement. IE02 = Modifier. IE03 = Afficher. IE07 = Liste des équipements."},en:{q:"IE01 in SAP PM is used to:",o:["Create a functional location","Create equipment","Create a maintenance notification","Create a task list"],e:"IE01 = Create equipment. IE02 = Change. IE03 = Display. IE07 = Equipment list."},a:1},
+
+{cat:"pm_notif",fr:{q:"IK11 dans SAP PM est utilisé pour :",o:["Créer un point de mesure","Saisir un relevé de compteur","Afficher un ordre","Créer une gamme"],e:"IK11 = Saisir un relevé de compteur (ex: heures de fonctionnement d'un moteur). IK01 = Créer le point de mesure."},en:{q:"IK11 in SAP PM is used to:",o:["Create a measuring point","Enter a counter reading","Display an order","Create a task list"],e:"IK11 = Enter a counter/meter reading (e.g., running hours of a motor). IK01 = Create the measuring point."},a:1},
+
+{cat:"pm_notif",fr:{q:"IA01 dans SAP PM est utilisé pour :",o:["Créer un plan de maintenance","Créer une gamme de maintenance pour un équipement","Créer un avis","Créer une stratégie de maintenance"],e:"IA01 = Créer une gamme pour un équipement (task list). IA05 = Gamme pour poste technique. IA11 = Gamme générale réutilisable."},en:{q:"IA01 in SAP PM is used to:",o:["Create a maintenance plan","Create a maintenance task list for equipment","Create a notification","Create a maintenance strategy"],e:"IA01 = Create equipment task list. IA05 = Functional location task list. IA11 = General task list (reusable)."},a:1},
+
+{cat:"pm_notif",fr:{q:"IB01 dans SAP PM est utilisé pour :",o:["Créer un plan de maintenance","Créer une nomenclature d'équipement (BOM – pièces de rechange)","Créer un ordre corrective","Afficher un équipement"],e:"IB01 = Créer la nomenclature (BOM) d'un équipement : liste des pièces de rechange associées."},en:{q:"IB01 in SAP PM is used to:",o:["Create a maintenance plan","Create an equipment BOM (spare parts list)","Create a corrective order","Display equipment"],e:"IB01 = Create equipment BOM: list of spare parts associated with equipment."},a:1},
+
+// ── PM : AVIS DE MAINTENANCE ───────────────────────────────────────────────
+{cat:"pm_notif",fr:{q:"IW21 dans SAP PM est utilisé pour :",o:["Créer un ordre de maintenance","Créer un avis de maintenance","Modifier un ordre","Afficher la liste des ordres"],e:"IW21 = Créer un avis de maintenance. IW22 = Modifier. IW23 = Afficher. IW28 = Liste des avis."},en:{q:"IW21 in SAP PM is used to:",o:["Create a maintenance order","Create a maintenance notification","Change an order","Display the order list"],e:"IW21 = Create a maintenance notification. IW22 = Change. IW23 = Display. IW28 = Notification list."},a:1},
+
+{cat:"pm_notif",fr:{q:"Dans SAP PM, le type d'avis M1 correspond à :",o:["Avis d'activité (travail effectué)","Demande d'intervention générale","Avis de panne (Breakdown) – signaler une panne","Avis de calibrage"],e:"M1 = Avis de panne (Breakdown). M2 = Avis de maintenance (demande). M3 = Avis d'activité (enregistrer un travail fait)."},en:{q:"In SAP PM, notification type M1 corresponds to:",o:["Activity notification (work done)","General maintenance request","Breakdown notification – report a failure","Calibration notification"],e:"M1 = Breakdown notification. M2 = Maintenance request. M3 = Activity notification (record completed work)."},a:2},
+
+{cat:"pm_notif",fr:{q:"Dans SAP PM, les catalogues de défaillance sont :",o:["A=Activités, B=Parties objet, C=Symptômes, 5=Causes","A=Causes, B=Symptômes, C=Parties, 5=Activités","A=Articles, B=BOM, C=Commandes, 5=Stocks","A=Achats, B=Budget, C=Coûts, 5=Sécurité"],e:"Catalogue B = Parties d'objet (OÙ), C = Symptômes/dommages (QUEL), 5 = Causes (POURQUOI), A = Activités réalisées (COMMENT)."},en:{q:"In SAP PM, the failure catalogs are:",o:["A=Activities, B=Object parts, C=Symptoms, 5=Causes","A=Causes, B=Symptoms, C=Parts, 5=Activities","A=Items, B=BOM, C=Orders, 5=Stock","A=Purchases, B=Budget, C=Costs, 5=Safety"],e:"Catalog B = Object parts (WHERE), C = Symptoms/damage (WHAT), 5 = Causes (WHY), A = Activities performed (HOW)."},a:0},
+
+{cat:"pm_notif",fr:{q:"IW28 dans SAP PM affiche :",o:["La liste des ordres de maintenance","La liste des avis de maintenance","Les postes techniques","Les plans de maintenance préventive"],e:"IW28 = Liste (et modification) des avis de maintenance. IW38 = Liste des ordres de maintenance."},en:{q:"IW28 in SAP PM displays:",o:["The maintenance order list","The maintenance notification list","Functional locations","Preventive maintenance plans"],e:"IW28 = Maintenance notification list (and change). IW38 = Maintenance order list."},a:1},
+
+// ── PM : ORDRES DE MAINTENANCE ─────────────────────────────────────────────
+{cat:"pm_order",fr:{q:"IW31 dans SAP PM est utilisé pour :",o:["Créer un avis de maintenance","Créer un ordre de maintenance","Modifier un équipement","Programmer un plan préventif"],e:"IW31 = Créer un ordre de maintenance. IW32 = Modifier. IW33 = Afficher. IW38 = Liste/modification en masse."},en:{q:"IW31 in SAP PM is used to:",o:["Create a maintenance notification","Create a maintenance order","Change equipment","Schedule a preventive plan"],e:"IW31 = Create a maintenance order. IW32 = Change. IW33 = Display. IW38 = Mass change list."},a:1},
+
+{cat:"pm_order",fr:{q:"Dans SAP PM, le type d'ordre PM01 correspond à :",o:["Ordre de maintenance préventive","Ordre de maintenance corrective","Ordre de calibrage","Ordre d'investissement"],e:"PM01 = Correctif. PM02 = Préventif. PM03 = Révision/Shutdown. PM04 = Calibrage. PM05 = Investissement. PM06 = Sous-traitance."},en:{q:"In SAP PM, order type PM01 corresponds to:",o:["Preventive maintenance order","Corrective maintenance order","Calibration order","Investment order"],e:"PM01 = Corrective. PM02 = Preventive. PM03 = Overhaul/Shutdown. PM04 = Calibration. PM05 = Investment. PM06 = Subcontracting."},a:1},
+
+{cat:"pm_order",fr:{q:"Dans SAP PM, le statut REL d'un ordre signifie :",o:["L'ordre est créé mais pas encore planifié","L'ordre est libéré (Released) – les travaux peuvent commencer","L'ordre est clôturé techniquement","L'ordre est réglé (KO88 effectué)"],e:"REL = Released (Libéré). C'est le statut qui permet la sortie de pièces (MIGO mvt 261) et le démarrage des travaux."},en:{q:"In SAP PM, order status REL means:",o:["Order is created but not yet planned","Order is Released – work can begin","Order is technically complete","Order has been settled (KO88 done)"],e:"REL = Released. This status allows goods issue (MIGO mvt 261) and work to start."},a:1},
+
+{cat:"pm_order",fr:{q:"IW41 dans SAP PM est utilisé pour :",o:["Créer un ordre de maintenance","Confirmation individuelle (pointage des heures travaillées)","Libérer un ordre","Clôturer un ordre techniquement"],e:"IW41 = Confirmation individuelle : saisir le temps réel passé sur une opération. IW42 = Confirmation collective."},en:{q:"IW41 in SAP PM is used to:",o:["Create a maintenance order","Individual confirmation (recording actual hours worked)","Release an order","Technically complete an order"],e:"IW41 = Individual order confirmation: record actual time spent on an operation. IW42 = Collective confirmation."},a:1},
+
+{cat:"pm_order",fr:{q:"MIGO avec le mouvement 261 dans SAP PM est utilisé pour :",o:["Réceptionner des marchandises depuis un fournisseur","Sortie de pièces de rechange pour un ordre de maintenance","Retourner des pièces non utilisées","Transférer du stock entre magasins"],e:"Mouvement 261 = Sortie de composants pour un ordre de maintenance PM. Le mouvement 262 = Retour des pièces non utilisées."},en:{q:"MIGO with movement 261 in SAP PM is used to:",o:["Receive goods from a vendor","Goods issue of spare parts for a maintenance order","Return unused parts","Transfer stock between storage locations"],e:"Movement 261 = Goods issue for a PM maintenance order. Movement 262 = Return of unused parts."},a:1},
+
+{cat:"pm_order",fr:{q:"TECO dans SAP PM signifie :",o:["Technical Order – type d'ordre spécial","Clôture technique (travaux terminés, comptabilité encore ouverte)","Type d'équipement – catégorie","Transaction d'évaluation des coûts"],e:"TECO = Technical Completion (Clôture technique). Signifie que les travaux sont terminés. La comptabilité reste ouverte pour d'éventuelles imputations. Précède toujours KO88."},en:{q:"TECO in SAP PM means:",o:["Technical Order – special order type","Technical Completion (work done, accounting still open)","Type of equipment – category","Cost evaluation transaction"],e:"TECO = Technical Completion. Means work is done but accounting remains open. Always precedes KO88 settlement."},a:1},
+
+{cat:"pm_order",fr:{q:"KO88 dans SAP PM est utilisé pour :",o:["Créer un ordre de maintenance","Régler (transférer les coûts) d'un ordre vers son destinataire (centre de coûts, immobilisation)","Confirmer les heures travaillées","Afficher la liste des ordres"],e:"KO88 = Règlement des ordres. Transfère les coûts accumulés sur l'ordre vers le centre de coûts ou l'immobilisation. S'effectue après TECO."},en:{q:"KO88 in SAP PM is used to:",o:["Create a maintenance order","Settle (transfer costs) from an order to its receiver (cost center, asset)","Confirm hours worked","Display the order list"],e:"KO88 = Order settlement. Transfers accumulated costs to the cost center or fixed asset. Performed after TECO."},a:1},
+
+{cat:"pm_order",fr:{q:"IW32 dans SAP PM est utilisé pour :",o:["Créer un ordre de maintenance","Modifier un ordre de maintenance (libérer, clôturer techniquement, etc.)","Afficher un avis","Créer un plan préventif"],e:"IW32 = Modifier un ordre de maintenance. C'est la transaction principale pour libérer (REL), clôturer techniquement (TECO) et gérer le cycle de vie d'un ordre."},en:{q:"IW32 in SAP PM is used to:",o:["Create a maintenance order","Change a maintenance order (release, technical completion, etc.)","Display a notification","Create a preventive plan"],e:"IW32 = Change a maintenance order. Main transaction to release (REL), technically complete (TECO) and manage the order lifecycle."},a:1},
+
+// ── PM : MAINTENANCE PRÉVENTIVE ────────────────────────────────────────────
+{cat:"pm_order",fr:{q:"IP11 dans SAP PM est utilisé pour :",o:["Créer un plan de maintenance","Créer une stratégie de maintenance (cycles et packages)","Programmer les plans (lancement)","Créer une gamme de maintenance"],e:"IP11 = Créer une stratégie de maintenance. La stratégie définit les cycles (ex: 250h, 500h, 1000h) et les packages associés."},en:{q:"IP11 in SAP PM is used to:",o:["Create a maintenance plan","Create a maintenance strategy (cycles and packages)","Schedule plans (launch)","Create a task list"],e:"IP11 = Create a maintenance strategy. The strategy defines cycles (e.g., 250h, 500h, 1000h) and associated packages."},a:1},
+
+{cat:"pm_order",fr:{q:"IP01 dans SAP PM est utilisé pour :",o:["Créer une stratégie de maintenance","Créer un plan de maintenance (génère automatiquement des ordres/avis)","Programmer les plans (lancement)","Créer une gamme de maintenance"],e:"IP01 = Créer un plan de maintenance. Un plan combine : stratégie + gamme + objet de référence. IP10 = Programmer. IP30 = Générer les ordres."},en:{q:"IP01 in SAP PM is used to:",o:["Create a maintenance strategy","Create a maintenance plan (automatically generates orders/notifications)","Schedule plans (launch)","Create a task list"],e:"IP01 = Create a maintenance plan. A plan combines: strategy + task list + reference object. IP10 = Schedule. IP30 = Generate orders."},a:1},
+
+{cat:"pm_order",fr:{q:"IP10 dans SAP PM est utilisé pour :",o:["Créer un plan de maintenance","Programmer les plans de maintenance (calculer les prochaines échéances)","Générer automatiquement les ordres préventifs","Créer une stratégie"],e:"IP10 = Programmer les plans (calculer les dates d'échéance). IP30 = Lancer la génération en masse des ordres/avis. Les deux sont souvent exécutés en séquence."},en:{q:"IP10 in SAP PM is used to:",o:["Create a maintenance plan","Schedule maintenance plans (calculate next due dates)","Automatically generate preventive orders","Create a strategy"],e:"IP10 = Schedule plans (calculate due dates). IP30 = Launch mass generation of orders/notifications. Both are often run in sequence."},a:1},
+
+{cat:"pm_order",fr:{q:"IP30 dans SAP PM est utilisé pour :",o:["Créer un plan de maintenance","Programmer les plans","Générer automatiquement les ordres/avis préventifs selon l'échéancier","Créer une stratégie de maintenance"],e:"IP30 = Génération automatique des ordres ou avis de maintenance préventive. Généralement lancé en job batch quotidien ou hebdomadaire."},en:{q:"IP30 in SAP PM is used to:",o:["Create a maintenance plan","Schedule plans","Automatically generate preventive orders/notifications per the schedule","Create a maintenance strategy"],e:"IP30 = Automatic generation of preventive maintenance orders or notifications. Typically run as a daily or weekly batch job."},a:2},
+
+{cat:"pm_order",fr:{q:"Dans SAP PM, MCJB et MCI5 sont des transactions pour :",o:["Créer des ordres de maintenance","Analyse des pannes et des équipements dans le PMIS (indicateurs MTBF, coûts)","Configurer les types d'ordres dans SPRO","Créer des points de mesure"],e:"MCJB = Analyse des pannes (MTBF, MTTR par équipement). MCI5 = Analyse des équipements (coûts, ordres, avis). Ce sont les rapports principaux du PMIS."},en:{q:"In SAP PM, MCJB and MCI5 are transactions for:",o:["Creating maintenance orders","Failure and equipment analysis in PMIS (MTBF, cost indicators)","Configuring order types in SPRO","Creating measuring points"],e:"MCJB = Failure analysis (MTBF, MTTR per equipment). MCI5 = Equipment analysis (costs, orders, notifications). These are the main PMIS reports."},a:1},
+
+{cat:"pm_order",fr:{q:"Dans SAP PM, le MTBF se calcule par :",o:["Nombre de pannes / Temps total","Temps total de fonctionnement / Nombre de pannes","Temps de réparation / Nombre de pannes","Coût total / Nombre d'équipements"],e:"MTBF (Mean Time Between Failures) = Temps total de fonctionnement / Nombre de pannes. Mesure la fiabilité. Plus il est élevé, meilleure est la fiabilité."},en:{q:"In SAP PM, MTBF is calculated as:",o:["Number of failures / Total time","Total operating time / Number of failures","Repair time / Number of failures","Total cost / Number of equipment"],e:"MTBF (Mean Time Between Failures) = Total operating time / Number of failures. Measures reliability. Higher = better reliability."},a:1},
+
+{cat:"pm_order",fr:{q:"Dans SAP PM, le MTTR se calcule par :",o:["Temps total de fonctionnement / Nombre de pannes","Nombre de pannes / Temps total","Temps total de réparation / Nombre de pannes","Coût maintenance / Nombre d'équipements"],e:"MTTR (Mean Time To Repair) = Temps total de réparation / Nombre de pannes. Mesure l'efficacité de la maintenance. Plus il est court, plus la maintenance est rapide."},en:{q:"In SAP PM, MTTR is calculated as:",o:["Total operating time / Number of failures","Number of failures / Total time","Total repair time / Number of failures","Maintenance cost / Number of equipment"],e:"MTTR (Mean Time To Repair) = Total repair time / Number of failures. Measures maintenance efficiency. Lower = faster repair."},a:2},
+
+// ── PM : INTÉGRATION & KPI ─────────────────────────────────────────────────
+{cat:"pm_order",fr:{q:"Dans SAP PM, la sortie de pièces de rechange pour un ordre de maintenance utilise quel mouvement ?",o:["Mouvement 101 (réception marchandises)","Mouvement 201 (sortie pour centre de coûts)","Mouvement 261 (sortie pour ordre PM)","Mouvement 301 (transfert de stock)"],e:"Mouvement 261 = Sortie de composants pour un ordre de maintenance PM. Le retour des pièces non utilisées utilise le mouvement 262."},en:{q:"In SAP PM, goods issue of spare parts for a maintenance order uses which movement?",o:["Movement 101 (goods receipt)","Movement 201 (goods issue to cost center)","Movement 261 (goods issue for PM order)","Movement 301 (stock transfer)"],e:"Movement 261 = Goods issue for a PM maintenance order. Return of unused parts uses movement 262."},a:2},
+
+{cat:"pm_order",fr:{q:"Dans SAP PM, l'intégration PM-MM se caractérise par :",o:["Les ordres PM créent des commandes d'achat directement","Les composants ajoutés à l'ordre PM créent des réservations MM, la sortie se fait via MIGO mvt 261","PM et MM n'ont aucune intégration dans SAP","Les pièces de rechange sont gérées uniquement dans PM"],e:"Intégration PM-MM : composants ordre PM → réservations MM (auto). Libération → vérif dispo. Sortie magasin → MIGO 261. Services externes → DA automatique."},en:{q:"In SAP PM, the PM-MM integration is characterized by:",o:["PM orders directly create purchase orders","Components added to the PM order create MM reservations, goods issue via MIGO mvt 261","PM and MM have no integration in SAP","Spare parts are only managed in PM"],e:"PM-MM integration: PM order components → MM reservations (auto). Release → availability check. Goods issue → MIGO 261. External services → automatic PR."},a:1},
+
+{cat:"pm_order",fr:{q:"Dans SAP PM, la disponibilité d'un équipement se calcule par :",o:["MTBF / MTTR","(Temps total – Temps d'arrêt) / Temps total × 100","Nombre de pannes / Temps de fonctionnement","Coût maintenance / Valeur équipement"],e:"Disponibilité = (Temps total – Temps d'arrêt) / Temps total × 100. Ou de manière équivalente : MTBF / (MTBF + MTTR) × 100. Objectif classe mondiale : > 95%."},en:{q:"In SAP PM, equipment availability is calculated as:",o:["MTBF / MTTR","(Total time – Downtime) / Total time × 100","Number of failures / Operating time","Maintenance cost / Equipment value"],e:"Availability = (Total time – Downtime) / Total time × 100. Equivalently: MTBF / (MTBF + MTTR) × 100. World class target: > 95%."},a:1},
+
+{cat:"pm_order",fr:{q:"IR01 dans SAP PM est utilisé pour :",o:["Créer un ordre de maintenance","Créer un poste de travail de maintenance (atelier, équipe)","Créer un équipement","Créer une gamme générale"],e:"IR01 = Créer un poste de travail (Work Center) de maintenance. Il représente un atelier ou une équipe et définit la capacité, les horaires et le centre de coûts."},en:{q:"IR01 in SAP PM is used to:",o:["Create a maintenance order","Create a maintenance work center (workshop, team)","Create equipment","Create a general task list"],e:"IR01 = Create a maintenance work center. Represents a workshop or team and defines capacity, hours, and cost center."},a:1},
+
+{cat:"pm_order",fr:{q:"Dans SAP PM, quel est le flux correct du cycle de vie d'un ordre de maintenance ?",o:["TECO → REL → CRTD → KO88 → CLSD","CRTD → REL → Exécution → TECO → KO88 → CLSD","REL → CRTD → TECO → KO88 → CLSD","CRTD → TECO → REL → KO88 → CLSD"],e:"Flux correct : CRTD (créé) → REL (libéré) → Exécution (sorties pièces, confirmations) → TECO (clôture technique) → KO88 (règlement) → CLSD (clôture commerciale)."},en:{q:"In SAP PM, what is the correct lifecycle flow of a maintenance order?",o:["TECO → REL → CRTD → KO88 → CLSD","CRTD → REL → Execution → TECO → KO88 → CLSD","REL → CRTD → TECO → KO88 → CLSD","CRTD → TECO → REL → KO88 → CLSD"],e:"Correct flow: CRTD (created) → REL (released) → Execution (goods issue, confirmations) → TECO (technical completion) → KO88 (settlement) → CLSD (commercial closure)."},a:1},
+
+{cat:"pm_order",fr:{q:"Dans SAP PM, quel type d'ordre est utilisé pour les révisions majeures (Shutdown/Turnaround) ?",o:["PM01 – Correctif","PM02 – Préventif","PM03 – Révision / Shutdown","PM05 – Investissement"],e:"PM03 = Ordre de révision/refection. Utilisé pour les grands arrêts planifiés (Turnaround). Les coûts sont imputés sur un élément OTP (WBS) du module PS pour un suivi budgétaire global."},en:{q:"In SAP PM, which order type is used for major overhauls (Shutdown/Turnaround)?",o:["PM01 – Corrective","PM02 – Preventive","PM03 – Overhaul / Shutdown","PM05 – Investment"],e:"PM03 = Overhaul/refurbishment order. Used for major planned shutdowns (Turnaround). Costs are charged to a WBS element in the PS module for overall budget tracking."},a:2},
+
+{cat:"pm_order",fr:{q:"Dans SAP PM, la maintenance préventive basée sur les heures de fonctionnement nécessite :",o:["Un plan de maintenance basé sur le temps (calendrier)","Un compteur (point de mesure IK01) et un plan basé sur le compteur","Un ordre PM02 créé manuellement chaque mois","Une gamme générale uniquement"],e:"La maintenance basée sur l'utilisation (heures, km, cycles) nécessite : un compteur (IK01), des relevés réguliers (IK11), et un plan de maintenance basé sur le compteur (IP01)."},en:{q:"In SAP PM, preventive maintenance based on running hours requires:",o:["A time-based maintenance plan (calendar)","A counter (measuring point IK01) and a counter-based plan","A manually created PM02 order each month","Only a general task list"],e:"Usage-based maintenance (hours, km, cycles) requires: a counter (IK01), regular readings (IK11), and a counter-based maintenance plan (IP01)."},a:1},
+
+{cat:"pm_order",fr:{q:"Dans SAP PM, l'indicateur ABC de criticité des équipements signifie :",o:["A=Pas critique, B=Important, C=Critique","A=Critique (arrêt production), B=Important (impact qualité), C=Standard","A=Ancien, B=Bon état, C=À remplacer","A=Automatique, B=Manuel, C=Conditionnel"],e:"A = Critique : arrêt production si panne → préventif + prédictif. B = Important : impact qualité → préventif systématique. C = Standard → correctif ou préventif léger."},en:{q:"In SAP PM, the equipment criticality ABC indicator means:",o:["A=Not critical, B=Important, C=Critical","A=Critical (production stop), B=Important (quality impact), C=Standard","A=Old, B=Good condition, C=To replace","A=Automatic, B=Manual, C=Conditional"],e:"A = Critical: production stop if failure → preventive + predictive. B = Important: quality impact → systematic preventive. C = Standard → corrective or light preventive."},a:1},
+
+{cat:"pm_order",fr:{q:"IW39 dans SAP PM est utilisé pour :",o:["Créer un ordre de maintenance","Afficher la liste des ordres de maintenance","Créer un avis","Afficher la liste des avis"],e:"IW39 = Afficher la liste des ordres (en lecture seule). IW38 = Modifier la liste des ordres (modification en masse possible)."},en:{q:"IW39 in SAP PM is used to:",o:["Create a maintenance order","Display the maintenance order list","Create a notification","Display the notification list"],e:"IW39 = Display order list (read-only). IW38 = Change order list (mass change possible)."},a:1},
+
+{cat:"pm_order",fr:{q:"Dans SAP PM, que signifie l'OEE / TRS ?",o:["Overall Equipment Evaluation – évaluation globale des équipements","Overall Equipment Effectiveness = Disponibilité × Performance × Qualité","Overall Equipment Expenditure – dépenses totales équipements","Order Execution Efficiency – efficacité des ordres PM"],e:"OEE (Overall Equipment Effectiveness) = TRS (Taux de Rendement Synthétique) = Disponibilité × Performance × Qualité. Objectif classe mondiale : > 85%. Intègre données PM (dispo), PP (performance) et QM (qualité)."},en:{q:"In SAP PM, what does OEE / TRS mean?",o:["Overall Equipment Evaluation – overall equipment assessment","Overall Equipment Effectiveness = Availability × Performance × Quality","Overall Equipment Expenditure – total equipment spend","Order Execution Efficiency – PM order efficiency"],e:"OEE = TRS (Overall Equipment Effectiveness) = Availability × Performance × Quality. World class target: > 85%. Combines PM (availability), PP (performance) and QM (quality) data."},a:1},
+
+{cat:"pm_order",fr:{q:"Dans SAP PM, quel catalogue de défaillance répond à la question 'POURQUOI la panne est-elle survenue ?' :",o:["Catalogue B – Parties d'objet","Catalogue C – Symptômes/dommages","Catalogue 5 – Causes de défaillance","Catalogue A – Activités réalisées"],e:"Catalogue 5 = Causes de défaillance (POURQUOI : usure, surcharge, défaut de montage). B = Où. C = Quoi/Symptôme. A = Comment/Activités."},en:{q:"In SAP PM, which failure catalog answers 'WHY did the failure occur?':",o:["Catalog B – Object parts","Catalog C – Symptoms/damage","Catalog 5 – Failure causes","Catalog A – Activities performed"],e:"Catalog 5 = Failure causes (WHY: wear, overload, assembly defect). B = Where. C = What/Symptom. A = How/Activities."},a:2},
+
+{cat:"pm_order",fr:{q:"Dans SAP PM, IW38 est utilisé pour :",o:["Afficher la liste des ordres (lecture seule)","Modifier la liste des ordres de maintenance (modification en masse)","Créer un ordre de maintenance","Confirmer les heures travaillées"],e:"IW38 = Modifier la liste des ordres (possibilité de modifier plusieurs ordres en même temps, ex: libérer en masse). IW39 = Afficher uniquement."},en:{q:"In SAP PM, IW38 is used to:",o:["Display the order list (read only)","Change the maintenance order list (mass change)","Create a maintenance order","Confirm hours worked"],e:"IW38 = Change order list (ability to change multiple orders at once, e.g., mass release). IW39 = Display only."},a:1},
+
+{cat:"pm_order",fr:{q:"Dans SAP PM, quelle transaction affiche la VUE DE CHARGE des postes de travail de maintenance ?",o:["IW38","MCJB","CM01","IP24"],e:"CM01 = Vue de charge (Capacity Planning) des postes de travail PM : charge planifiée vs capacité disponible par semaine/mois."},en:{q:"In SAP PM, which transaction displays the LOAD VIEW of maintenance work centers?",o:["IW38","MCJB","CM01","IP24"],e:"CM01 = Capacity load view for PM work centers: planned load vs. available capacity by week/month."},a:2},,
+// ══════════════════════════════════════════════════════════════════
+// MODULE MM – SUPPLEMENT (Achats avancé, T-Codes, Config)
+// ══════════════════════════════════════════════════════════════════
+
+// ── MM achats avancé ──────────────────────────────────────────────
+,{cat:"achats",fr:{q:"ME21N dans SAP MM est utilisé pour :",o:["Créer une demande d'achat","Créer une commande d'achat","Afficher une commande","Modifier une commande"],e:"ME21N = Créer une commande d'achat (Purchase Order). ME22N = Modifier. ME23N = Afficher."},en:{q:"ME21N in SAP MM is used to:",o:["Create a purchase requisition","Create a purchase order","Display an order","Change an order"],e:"ME21N = Create a Purchase Order. ME22N = Change. ME23N = Display."},a:1}
+,{cat:"achats",fr:{q:"ME51N dans SAP MM est utilisé pour :",o:["Créer une commande d'achat","Créer une demande d'achat (DA)","Créer un contrat","Modifier une DA"],e:"ME51N = Créer une demande d'achat (Purchase Requisition). ME52N = Modifier. ME53N = Afficher."},en:{q:"ME51N in SAP MM is used to:",o:["Create a purchase order","Create a purchase requisition (PR)","Create a contract","Change a PR"],e:"ME51N = Create a Purchase Requisition. ME52N = Change. ME53N = Display."},a:1}
+,{cat:"achats",fr:{q:"ME2L dans SAP MM est utilisé pour :",o:["Créer des commandes d'achat par fournisseur","Afficher la liste des commandes d'achat par fournisseur","Modifier des commandes en masse","Créer des contrats cadres"],e:"ME2L = Liste des commandes d'achat par fournisseur. ME2M = par article. ME2N = par numéro de commande."},en:{q:"ME2L in SAP MM is used to:",o:["Create purchase orders by vendor","Display purchase orders list by vendor","Mass change orders","Create outline agreements"],e:"ME2L = Purchase orders list by vendor. ME2M = by material. ME2N = by order number."},a:1}
+,{cat:"achats",fr:{q:"Dans SAP MM, un contrat cadre de type 'Contrat' (MK) se distingue d'un 'Scheduling Agreement' (LP) par :",o:["Le contrat définit une valeur/quantité totale, le SA planifie des livraisons périodiques","Le contrat est pour les services, le SA pour les marchandises","Il n'y a pas de différence","Le contrat est interne, le SA est pour l'export"],e:"Contrat (MK/WK) = accord sur une valeur ou quantité totale sans planning. Scheduling Agreement (LP/LPA) = accord avec calendrier de livraisons périodiques (utile pour la production JIT)."},en:{q:"In SAP MM, a 'Contract' (MK) differs from a 'Scheduling Agreement' (LP) by:",o:["Contract defines total value/quantity, SA schedules periodic deliveries","Contract is for services, SA for goods","There is no difference","Contract is internal, SA is for export"],e:"Contract (MK/WK) = agreement on total value or quantity without schedule. Scheduling Agreement (LP/LPA) = agreement with periodic delivery schedule (useful for JIT production)."},a:0}
+,{cat:"achats",fr:{q:"ME31K dans SAP MM est utilisé pour :",o:["Créer une commande d'achat","Créer un contrat cadre","Modifier un contrat","Afficher les contrats"],e:"ME31K = Créer un contrat cadre (Outline Agreement). ME32K = Modifier. ME33K = Afficher."},en:{q:"ME31K in SAP MM is used to:",o:["Create a purchase order","Create an outline agreement (contract)","Change a contract","Display contracts"],e:"ME31K = Create an outline agreement (contract). ME32K = Change. ME33K = Display."},a:1}
+,{cat:"achats",fr:{q:"MRBR dans SAP MM est utilisé pour :",o:["Annuler une facture MIRO","Débloquer des factures bloquées pour paiement","Créer une facture fournisseur","Afficher les commandes en cours"],e:"MRBR = Débloquer des factures bloquées pour paiement (Release Blocked Invoices). Les factures sont bloquées quand les écarts de prix/quantité dépassent les tolérances."},en:{q:"MRBR in SAP MM is used to:",o:["Cancel a MIRO invoice","Release blocked invoices for payment","Create a vendor invoice","Display open orders"],e:"MRBR = Release Blocked Invoices. Invoices are blocked when price/quantity variances exceed tolerances."},a:1}
+,{cat:"achats",fr:{q:"ME57 dans SAP MM est utilisé pour :",o:["Afficher les demandes d'achat","Affecter et traiter les demandes d'achat (les convertir en commandes)","Créer des offres","Modifier les infos-achats"],e:"ME57 = Affecter et traiter les DA (Assign and Process Requisitions). Permet de convertir les DA en commandes d'achat ou d'envoyer des appels d'offres."},en:{q:"ME57 in SAP MM is used to:",o:["Display purchase requisitions","Assign and process purchase requisitions (convert to POs)","Create RFQs","Modify purchasing info records"],e:"ME57 = Assign and Process Requisitions. Allows converting PRs into purchase orders or sending RFQs."},a:1}
+,{cat:"achats",fr:{q:"ME41 dans SAP MM est utilisé pour :",o:["Créer une commande d'achat","Créer une demande de prix / appel d'offres (RFQ)","Créer un contrat","Afficher les offres reçues"],e:"ME41 = Créer une demande de prix (Request for Quotation - RFQ). ME47 = Saisir les offres reçues. ME49 = Comparaison des prix."},en:{q:"ME41 in SAP MM is used to:",o:["Create a purchase order","Create a Request for Quotation (RFQ)","Create a contract","Display received quotations"],e:"ME41 = Create a Request for Quotation (RFQ). ME47 = Enter received quotations. ME49 = Price comparison."},a:1}
+
+// ── MM stocks avancé ──────────────────────────────────────────────
+,{cat:"stocks",fr:{q:"MIGO avec le mouvement 101 dans SAP MM est utilisé pour :",o:["Sortie de marchandises pour un ordre","Réception de marchandises sur commande d'achat","Transfert de stock entre magasins","Inventaire"],e:"Mouvement 101 = Réception marchandises sur commande d'achat (Goods Receipt for PO). C'est le mouvement de base du processus P2P."},en:{q:"MIGO with movement 101 in SAP MM is used to:",o:["Goods issue for an order","Goods receipt for a purchase order","Stock transfer between storage locations","Physical inventory"],e:"Movement 101 = Goods Receipt for Purchase Order. This is the basic movement in the P2P process."},a:1}
+,{cat:"stocks",fr:{q:"MB1A dans SAP MM est utilisé pour :",o:["Réceptionner des marchandises","Sortie de marchandises (Goods Issue)","Afficher le stock","Créer un inventaire"],e:"MB1A = Sortie de marchandises (Goods Issue). Peut aussi être fait via MIGO. MB1B = Transfert de stock. MB1C = Autre entrée en stock."},en:{q:"MB1A in SAP MM is used to:",o:["Receive goods","Goods Issue","Display stock","Create a physical inventory"],e:"MB1A = Goods Issue. Can also be done via MIGO. MB1B = Stock transfer. MB1C = Other goods receipt."},a:1}
+,{cat:"stocks",fr:{q:"MI01/MI04/MI07 dans SAP MM correspondent à quel processus ?",o:["Commande d'achat – réception – paiement","Création document inventaire – saisie comptages – différences inventaire","Création article – modification – suppression","Création DA – conversion PO – réception"],e:"MI01 = Créer document d'inventaire physique. MI04 = Saisir les quantités comptées. MI07 = Comptabiliser les différences d'inventaire."},en:{q:"MI01/MI04/MI07 in SAP MM correspond to which process?",o:["Purchase order – receipt – payment","Create inventory document – enter counts – post differences","Create material – change – delete","Create PR – convert PO – receive"],e:"MI01 = Create physical inventory document. MI04 = Enter counted quantities. MI07 = Post inventory differences."},a:1}
+,{cat:"stocks",fr:{q:"MB5B dans SAP MM est utilisé pour :",o:["Afficher le stock actuel","Afficher les stocks à une date donnée (Stock on Posting Date)","Créer un inventaire","Sortir des marchandises"],e:"MB5B = Stocks sur date comptable (Stocks for Posting Date). Permet d'afficher le stock tel qu'il était à une date donnée dans le passé."},en:{q:"MB5B in SAP MM is used to:",o:["Display current stock","Display stock on a given posting date","Create a physical inventory","Issue goods"],e:"MB5B = Stocks for Posting Date. Allows displaying stock as it was on a given past date."},a:1}
+,{cat:"stocks",fr:{q:"Dans SAP MM, un article avec le type de valorisation 'S' (Standard Price) vs 'V' (Moving Average) :",o:["S=prix variable, V=prix fixe","S=prix fixe standard (les écarts vont en compte d'écarts), V=prix moyen mobile (ajusté à chaque mouvement)","S et V sont identiques","S=pour les matières premières, V=pour les produits finis uniquement"],e:"S = Prix standard fixe : les écarts de prix sont comptabilisés sur un compte d'écarts (PRD). V = Prix moyen mobile : le prix est automatiquement recalculé à chaque entrée en stock."},en:{q:"In SAP MM, material with valuation type 'S' (Standard Price) vs 'V' (Moving Average):",o:["S=variable price, V=fixed price","S=fixed standard price (variances go to a variance account), V=moving average (adjusted on each movement)","S and V are identical","S=for raw materials, V=for finished goods only"],e:"S = Fixed standard price: price variances are posted to a variance account (PRD). V = Moving average price: price is automatically recalculated on each goods receipt."},a:1}
+,{cat:"stocks",fr:{q:"MMBE dans SAP MM est utilisé pour :",o:["Modifier un article","Vue d'ensemble du stock (Stock Overview) par article, division, magasin","Créer une DA","Afficher les mouvements de stock"],e:"MMBE = Vue d'ensemble du stock (Stock Overview). Affiche les quantités par division, magasin, type de stock (disponible, bloqué, en commande, etc.)."},en:{q:"MMBE in SAP MM is used to:",o:["Change a material","Stock Overview by material, plant, storage location","Create a PR","Display stock movements"],e:"MMBE = Stock Overview. Displays quantities by plant, storage location, stock type (unrestricted, blocked, in transit, etc.)."},a:1}
+
+// ── MM données de base avancé ─────────────────────────────────────
+,{cat:"master",fr:{q:"MM01 dans SAP MM est utilisé pour :",o:["Créer une commande d'achat","Créer un article (Material Master)","Afficher le stock d'un article","Créer un fournisseur"],e:"MM01 = Créer un article (Material Master Record). MM02 = Modifier. MM03 = Afficher. MM06 = Supprimer (marquer pour suppression)."},en:{q:"MM01 in SAP MM is used to:",o:["Create a purchase order","Create a material master record","Display material stock","Create a vendor"],e:"MM01 = Create a Material Master Record. MM02 = Change. MM03 = Display. MM06 = Flag for deletion."},a:1}
+,{cat:"master",fr:{q:"Dans SAP MM, les vues d'un article sont organisées par :",o:["Type d'article uniquement","Niveau organisationnel (mandant, division, magasin) ET domaine fonctionnel (Achats, Compta, MRP, etc.)","Fournisseur et prix","Date de création et de modification"],e:"Les vues d'un article sont organisées par niveau org (mandant=général, division=production/compta, magasin=stockage) et par domaine (Données de base, Achats, MRP, Comptabilisation, Évaluation, etc.)."},en:{q:"In SAP MM, material master views are organized by:",o:["Material type only","Organizational level (client, plant, storage loc.) AND functional area (Purchasing, Accounting, MRP, etc.)","Vendor and price","Creation and change date"],e:"Material views are organized by org level (client=general, plant=production/accounting, storage=storage) and by function (Basic data, Purchasing, MRP, Accounting, Costing, etc.)."},a:1}
+,{cat:"master",fr:{q:"ME11 dans SAP MM est utilisé pour :",o:["Créer une commande d'achat","Créer une fiche info-achat (Purchasing Info Record)","Créer un contrat","Afficher les prix fournisseurs"],e:"ME11 = Créer un info-enregistrement d'achat (Purchasing Info Record). Il contient le dernier prix, les conditions de livraison et les tolérances pour un couple article-fournisseur."},en:{q:"ME11 in SAP MM is used to:",o:["Create a purchase order","Create a Purchasing Info Record","Create a contract","Display vendor prices"],e:"ME11 = Create a Purchasing Info Record. Contains last price, delivery conditions, and tolerances for a material-vendor combination."},a:1}
+,{cat:"master",fr:{q:"Dans SAP MM, le type d'article 'ROH' correspond à :",o:["Produit fini","Matière première (Raw Material)","Produit semi-fini","Pièce de rechange"],e:"ROH = Rohmaterial = Matière première. HALB = Semi-fini. FERT = Produit fini. ERSA = Pièce de rechange. NLAG = Article non stocké. DIEN = Prestation de service."},en:{q:"In SAP MM, material type 'ROH' corresponds to:",o:["Finished product","Raw material","Semi-finished product","Spare part"],e:"ROH = Raw material. HALB = Semi-finished. FERT = Finished product. ERSA = Spare part. NLAG = Non-stock item. DIEN = Service."},a:1}
+
+// ══════════════════════════════════════════════════════════════════
+// MODULE SD – COMPLEMENT (Ventes, Expédition, Facturation)
+// ══════════════════════════════════════════════════════════════════
+,{cat:"sd_order",fr:{q:"VA01 dans SAP SD est utilisé pour :",o:["Créer une livraison","Créer une commande client","Créer une facture client","Afficher les commandes"],e:"VA01 = Créer une commande client (Sales Order). VA02 = Modifier. VA03 = Afficher. VA05 = Liste des commandes."},en:{q:"VA01 in SAP SD is used to:",o:["Create a delivery","Create a sales order","Create a customer invoice","Display orders"],e:"VA01 = Create a Sales Order. VA02 = Change. VA03 = Display. VA05 = Order list."},a:1}
+,{cat:"sd_order",fr:{q:"VF01 dans SAP SD est utilisé pour :",o:["Créer une commande client","Créer une livraison","Créer une facture (Billing Document)","Afficher les prix"],e:"VF01 = Créer une facture (Billing Document). VF02 = Modifier. VF03 = Afficher. VF04 = Traitement collectif des factures. C'est l'étape finale du processus O2C."},en:{q:"VF01 in SAP SD is used to:",o:["Create a sales order","Create a delivery","Create a billing document (invoice)","Display prices"],e:"VF01 = Create a Billing Document. VF02 = Change. VF03 = Display. VF04 = Collective billing. This is the final step of the O2C process."},a:2}
+,{cat:"sd_order",fr:{q:"VL01N dans SAP SD est utilisé pour :",o:["Créer une commande client","Créer une livraison sortante (Outbound Delivery)","Créer une facture","Afficher le stock"],e:"VL01N = Créer une livraison sortante (Outbound Delivery). VL02N = Modifier. VL03N = Afficher. La livraison déclenche le picking et la sortie de stock (Post Goods Issue - PGI)."},en:{q:"VL01N in SAP SD is used to:",o:["Create a sales order","Create an outbound delivery","Create an invoice","Display stock"],e:"VL01N = Create an Outbound Delivery. VL02N = Change. VL03N = Display. The delivery triggers picking and Post Goods Issue (PGI)."},a:1}
+,{cat:"sd_order",fr:{q:"Dans SAP SD, le processus Order-to-Cash (O2C) suit l'ordre :",o:["Livraison → Commande → Facturation → Encaissement","Commande → Livraison → PGI → Facturation → Encaissement","Facturation → Commande → Livraison → Encaissement","Commande → Facturation → Livraison → Encaissement"],e:"O2C = VA01 (Commande) → VL01N (Livraison) → PGI (Sortie stock) → VF01 (Facturation) → Encaissement client (FI-AR)."},en:{q:"In SAP SD, the Order-to-Cash (O2C) process follows the order:",o:["Delivery → Order → Billing → Collection","Order → Delivery → PGI → Billing → Collection","Billing → Order → Delivery → Collection","Order → Billing → Delivery → Collection"],e:"O2C = VA01 (Order) → VL01N (Delivery) → PGI (Goods Issue) → VF01 (Billing) → Customer receipt (FI-AR)."},a:1}
+,{cat:"sd_order",fr:{q:"XD01 dans SAP SD est utilisé pour :",o:["Créer une commande client","Créer un client (données centrales FI + SD)","Créer un article de vente","Afficher les prix clients"],e:"XD01 = Créer un client de manière centralisée (données FI + SD). FD01 = Données FI uniquement. VD01 = Données SD uniquement."},en:{q:"XD01 in SAP SD is used to:",o:["Create a sales order","Create a customer (central data FI + SD)","Create a sales material","Display customer prices"],e:"XD01 = Create customer centrally (FI + SD data). FD01 = FI data only. VD01 = SD data only."},a:1}
+,{cat:"sd_delivery",fr:{q:"Dans SAP SD, PGI (Post Goods Issue) signifie :",o:["Prix global de l'inventaire","Comptabilisation de la sortie de stock lors de la livraison (mouvement 601)","Paiement global initial","Programme de gestion des inventaires"],e:"PGI = Post Goods Issue = Comptabilisation de la sortie de stock (mouvement 601). C'est l'étape qui transfère les marchandises du stock vers le client et génère l'écriture comptable SD→FI."},en:{q:"In SAP SD, PGI (Post Goods Issue) means:",o:["Global price of inventory","Posting of goods issue when delivering (movement 601)","Global initial payment","Physical goods inspection"],e:"PGI = Post Goods Issue = Stock reduction posting (movement 601). This step transfers goods from stock to customer and generates the SD→FI accounting entry."},a:1}
+,{cat:"sd_delivery",fr:{q:"VKM1 dans SAP SD est utilisé pour :",o:["Créer une commande client","Débloquer les commandes bloquées pour dépassement de crédit client","Créer une liste de prix","Afficher les livraisons"],e:"VKM1 = Libérer les commandes bloquées par le contrôle de crédit (Credit Release). Les commandes sont bloquées quand un client dépasse sa limite de crédit."},en:{q:"VKM1 in SAP SD is used to:",o:["Create a sales order","Release orders blocked due to customer credit limit exceeded","Create a price list","Display deliveries"],e:"VKM1 = Release orders blocked by credit management. Orders are blocked when a customer exceeds their credit limit."},a:1}
+,{cat:"sd_delivery",fr:{q:"Dans SAP SD, un avoir client (Credit Memo) est créé via :",o:["VA01 avec type OR","VA01 avec type CR ou RE","VF01 avec type F2","VL01N"],e:"Un avoir client (Credit Memo) est créé via VA01 avec le type de document CR (Credit Memo Request) puis VF01 pour la facture d'avoir. RE = Return Order (retour de marchandise)."},en:{q:"In SAP SD, a customer credit memo is created via:",o:["VA01 with type OR","VA01 with type CR or RE","VF01 with type F2","VL01N"],e:"A customer credit memo is created via VA01 with document type CR (Credit Memo Request) then VF01 for the billing document. RE = Return Order."},a:1}
+,{cat:"sd_order",fr:{q:"Dans SAP SD, VKOA est la transaction pour :",o:["Créer des conditions de prix","Définir la détermination des comptes GL pour les revenus SD","Créer des types de documents de vente","Configurer les livraisons"],e:"VKOA = Détermination des comptes GL pour les postes de vente SD (Account Determination). Détermine quels comptes de revenus, TVA, etc. sont utilisés lors de la facturation VF01."},en:{q:"In SAP SD, VKOA is the transaction for:",o:["Create pricing conditions","Define GL account determination for SD revenues","Create sales document types","Configure deliveries"],e:"VKOA = GL Account Determination for SD billing items. Determines which revenue accounts, tax accounts, etc. are used during VF01 billing."},a:1}
+,{cat:"sd_order",fr:{q:"Dans SAP SD, VA21 est utilisé pour :",o:["Créer une commande client","Créer un devis client (Quotation)","Créer une livraison","Créer une facture proforma"],e:"VA21 = Créer un devis (Quotation). VA22 = Modifier. VA23 = Afficher. Le devis peut être converti en commande client (VA01) si le client accepte."},en:{q:"In SAP SD, VA21 is used to:",o:["Create a sales order","Create a customer quotation","Create a delivery","Create a pro forma invoice"],e:"VA21 = Create a Quotation. VA22 = Change. VA23 = Display. A quotation can be converted to a sales order (VA01) if the customer accepts."},a:1}
+
+// ══════════════════════════════════════════════════════════════════
+// MODULE FI – COMPLEMENT
+// ══════════════════════════════════════════════════════════════════
+,{cat:"fi_gl",fr:{q:"F.01 dans SAP FI est utilisé pour :",o:["Ouvrir les périodes comptables","Afficher la balance générale des comptes (Financial Statements)","Créer une écriture GL","Exécuter les pièces récurrentes"],e:"F.01 = Balance des comptes / États financiers (Financial Statements). Permet d'afficher le bilan, compte de résultat et la balance générale de manière structurée."},en:{q:"F.01 in SAP FI is used to:",o:["Open accounting periods","Display the general account balance (Financial Statements)","Create a GL entry","Execute recurring documents"],e:"F.01 = Financial Statements / Account Balances. Allows displaying the balance sheet, P&L, and general balance in a structured way."},a:1}
+,{cat:"fi_gl",fr:{q:"OBY6 dans SAP FI est la transaction pour :",o:["Créer un plan comptable","Paramétrer les données globales de la société (devise, plan comptable, exercice)","Ouvrir les périodes","Créer des codes TVA"],e:"OBY6 = Paramètres globaux de la société (Global Company Code Parameters) : affectation du plan comptable, variante d'exercice, devise locale, périmètre analytique CO."},en:{q:"OBY6 in SAP FI is the transaction for:",o:["Create a chart of accounts","Configure global company code parameters (currency, CoA, fiscal year)","Open periods","Create tax codes"],e:"OBY6 = Global Company Code Parameters: chart of accounts assignment, fiscal year variant, local currency, CO controlling area."},a:1}
+,{cat:"fi_gl",fr:{q:"Dans SAP FI, la table BKPF contient :",o:["Les postes individuels des documents","Les en-têtes des documents comptables (date, type, société, devise)","Les taux de change","Les données fournisseurs"],e:"BKPF = En-têtes documents comptables (Accounting Document Header). BSEG = Postes individuels (Line Items). Dans S/4HANA, les deux sont remplacés par ACDOCA (Universal Journal)."},en:{q:"In SAP FI, table BKPF contains:",o:["Individual document line items","Accounting document headers (date, type, company, currency)","Exchange rates","Vendor master data"],e:"BKPF = Accounting Document Headers. BSEG = Line Items. In S/4HANA, both are replaced by ACDOCA (Universal Journal)."},a:1}
+,{cat:"fi_ap",fr:{q:"FB65 dans SAP FI est utilisé pour :",o:["Créer une facture fournisseur","Créer un avoir fournisseur (Credit Memo)","Payer un fournisseur","Modifier une facture"],e:"FB65 = Saisir un avoir fournisseur (Vendor Credit Memo). FB60 = Facture fournisseur. FB75 = Avoir client. FB70 = Facture client."},en:{q:"FB65 in SAP FI is used to:",o:["Create a vendor invoice","Create a vendor credit memo","Pay a vendor","Change an invoice"],e:"FB65 = Enter a Vendor Credit Memo. FB60 = Vendor invoice. FB75 = Customer credit memo. FB70 = Customer invoice."},a:1}
+,{cat:"fi_ap",fr:{q:"F-48 dans SAP FI est utilisé pour :",o:["Payer un fournisseur","Saisir un acompte fournisseur (Vendor Down Payment)","Créer une facture fournisseur","Compenser des postes fournisseurs"],e:"F-48 = Comptabiliser un acompte fournisseur (Down Payment). F-47 = Demande d'acompte. F-54 = Annuler un acompte. F-53 = Paiement manuel standard."},en:{q:"F-48 in SAP FI is used to:",o:["Pay a vendor","Post a vendor down payment","Create a vendor invoice","Clear vendor open items"],e:"F-48 = Post Vendor Down Payment. F-47 = Down payment request. F-54 = Clear down payment. F-53 = Standard manual payment."},a:1}
+,{cat:"fi_ar",fr:{q:"FB75 dans SAP FI est utilisé pour :",o:["Créer une facture client","Créer un avoir client (Customer Credit Memo)","Encaisser un client","Modifier une facture"],e:"FB75 = Saisir un avoir client (Customer Credit Memo). FB70 = Facture client. FB65 = Avoir fournisseur."},en:{q:"FB75 in SAP FI is used to:",o:["Create a customer invoice","Create a customer credit memo","Receive customer payment","Change an invoice"],e:"FB75 = Enter a Customer Credit Memo. FB70 = Customer invoice. FB65 = Vendor credit memo."},a:1}
+,{cat:"fi_aa",fr:{q:"ABAVN dans SAP FI-AA est utilisé pour :",o:["Créer une immobilisation","Acquisition d'une immobilisation","Mise au rebut d'une immobilisation (sans produit)","Transfert entre immobilisations"],e:"ABAVN = Mise au rebut (Retirement by Scrapping) sans produit de cession. ABAON = Cession avec produit (vente). Les deux génèrent des écritures de sortie d'immobilisation."},en:{q:"ABAVN in SAP FI-AA is used to:",o:["Create a fixed asset","Acquire a fixed asset","Retire a fixed asset (scrapping, no proceeds)","Transfer between fixed assets"],e:"ABAVN = Retirement by Scrapping (no proceeds). ABAON = Asset retirement by sale (with proceeds). Both generate asset write-off entries."},a:2}
+,{cat:"fi_aa",fr:{q:"S_ALR_87012284 dans SAP FI est utilisé pour :",o:["La balance âgée fournisseurs","Le bilan et compte de résultat (Financial Statements)","La liste des immobilisations","Les postes individuels GL"],e:"S_ALR_87012284 = États financiers légaux (Financial Statements) : bilan, compte de résultat. C'est le rapport financier principal de SAP FI."},en:{q:"S_ALR_87012284 in SAP FI is used to:",o:["Vendor aged balance","Balance sheet and P&L (Financial Statements)","Fixed asset register","GL individual items"],e:"S_ALR_87012284 = Financial Statements: balance sheet, P&L. This is the main financial reporting transaction in SAP FI."},a:1}
+,{cat:"fi_gl",fr:{q:"Dans SAP FI, FAGLF101 est utilisé pour :",o:["Report des soldes GL","Reclassement des créances/dettes à court et long terme","Évaluation des devises","Ouvrir les périodes"],e:"FAGLF101 = Regroupement des soldes (Reclassification) : reclasse les créances et dettes selon leur échéance (court/long terme) pour le bilan. Utilisé en clôture mensuelle."},en:{q:"In SAP FI, FAGLF101 is used to:",o:["GL balance carryforward","Reclassification of short and long-term receivables/payables","Currency evaluation","Open periods"],e:"FAGLF101 = Balance Reclassification: reclassifies receivables and payables by due date (short/long term) for the balance sheet. Used in monthly closing."},a:1}
+
+// ══════════════════════════════════════════════════════════════════
+// MODULE CO – CONTROLLING (NOUVEAU MODULE COMPLET)
+// ══════════════════════════════════════════════════════════════════
+,{cat:"co_cca",fr:{q:"KS01 dans SAP CO est utilisé pour :",o:["Créer un ordre interne","Créer un centre de coûts (Cost Center)","Créer un centre de profit","Afficher les coûts"],e:"KS01 = Créer un centre de coûts (Cost Center). KS02 = Modifier. KS03 = Afficher. Les centres de coûts collectent les coûts par département ou zone de responsabilité."},en:{q:"KS01 in SAP CO is used to:",o:["Create an internal order","Create a cost center","Create a profit center","Display costs"],e:"KS01 = Create a Cost Center. KS02 = Change. KS03 = Display. Cost centers collect costs by department or area of responsibility."},a:1}
+,{cat:"co_cca",fr:{q:"KO01 dans SAP CO est utilisé pour :",o:["Créer un centre de coûts","Créer un ordre interne CO","Créer un centre de profit","Exécuter la répartition des coûts"],e:"KO01 = Créer un ordre interne CO (Internal Order). KO02 = Modifier. KO03 = Afficher. KO88 = Régler l'ordre (transférer les coûts vers le destinataire)."},en:{q:"KO01 in SAP CO is used to:",o:["Create a cost center","Create a CO internal order","Create a profit center","Execute cost allocation"],e:"KO01 = Create a CO Internal Order. KO02 = Change. KO03 = Display. KO88 = Settle the order (transfer costs to receiver)."},a:1}
+,{cat:"co_cca",fr:{q:"KE51 dans SAP CO est utilisé pour :",o:["Créer un centre de coûts","Créer un ordre interne","Créer un centre de profit (Profit Center)","Afficher les coûts par centre de profit"],e:"KE51 = Créer un centre de profit (Profit Center). KE52 = Modifier. KE53 = Afficher. Les centres de profit mesurent la rentabilité d'une unité commerciale."},en:{q:"KE51 in SAP CO is used to:",o:["Create a cost center","Create an internal order","Create a profit center","Display profit center costs"],e:"KE51 = Create a Profit Center. KE52 = Change. KE53 = Display. Profit centers measure the profitability of a business unit."},a:2}
+,{cat:"co_cca",fr:{q:"KSB1 dans SAP CO est utilisé pour :",o:["Créer un centre de coûts","Afficher les postes individuels d'un centre de coûts (actual line items)","Exécuter la répartition des coûts","Créer un type de coût"],e:"KSB1 = Postes individuels réels d'un centre de coûts (Cost Center Actual Line Items). Affiche toutes les imputations sur le centre de coûts."},en:{q:"KSB1 in SAP CO is used to:",o:["Create a cost center","Display cost center actual line items","Execute cost allocation","Create a cost element"],e:"KSB1 = Cost Center Actual Line Items. Displays all postings to the cost center."},a:1}
+,{cat:"co_cca",fr:{q:"KA01 dans SAP CO est utilisé pour :",o:["Créer un centre de coûts","Créer un type de coût (Cost Element)","Créer un ordre interne","Afficher les coûts budgétés"],e:"KA01 = Créer un type de coût primaire (Primary Cost Element). Dans S/4HANA, les types de coûts sont gérés directement dans le plan comptable FI (FS00). KA04 = Supprimer."},en:{q:"KA01 in SAP CO is used to:",o:["Create a cost center","Create a cost element","Create an internal order","Display budgeted costs"],e:"KA01 = Create a Primary Cost Element. In S/4HANA, cost elements are managed directly in the FI chart of accounts (FS00). KA04 = Delete."},a:1}
+,{cat:"co_cca",fr:{q:"KP06 dans SAP CO est utilisé pour :",o:["Afficher les coûts réels des centres de coûts","Saisir le plan de coûts (budget) des centres de coûts","Exécuter la répartition des coûts","Créer un centre de coûts"],e:"KP06 = Saisir le plan de coûts par centre de coûts (Cost Center Planning). KP07 = Afficher le plan. KP98 = Copier plan. La comparaison plan/réel est la base du contrôle budgétaire."},en:{q:"KP06 in SAP CO is used to:",o:["Display actual cost center costs","Enter cost center plan (budget)","Execute cost allocation","Create a cost center"],e:"KP06 = Enter Cost Center Plan. KP07 = Display plan. KP98 = Copy plan. Plan vs. actual comparison is the basis of budgetary control."},a:1}
+,{cat:"co_cca",fr:{q:"S_ALR_87013611 dans SAP CO est utilisé pour :",o:["Afficher le bilan FI","Rapport plan/réel des centres de coûts (Budget vs Actual)","Créer un centre de coûts","Affecter les coûts"],e:"S_ALR_87013611 = Rapport Plan/Réel/Écart des centres de coûts (Cost Centers: Actual/Plan/Variance). C'est le rapport de contrôle de gestion principal pour les centres de coûts."},en:{q:"S_ALR_87013611 in SAP CO is used to:",o:["Display FI balance sheet","Cost center plan/actual report (Budget vs Actual)","Create a cost center","Allocate costs"],e:"S_ALR_87013611 = Cost Centers: Actual/Plan/Variance report. This is the main management control report for cost centers."},a:1}
+,{cat:"co_cca",fr:{q:"KSS2 dans SAP CO est utilisé pour :",o:["Créer un centre de coûts","Exécuter la répartition des coûts réels entre centres de coûts (Actual Distribution)","Afficher les coûts","Créer les types de coûts"],e:"KSS2 = Exécuter la répartition réelle (Actual Distribution) des coûts entre centres de coûts. KSV2 = Répartition planifiée (Plan Distribution). KSU2 = Remontée réelle (Actual Assessment)."},en:{q:"KSS2 in SAP CO is used to:",o:["Create a cost center","Execute actual cost distribution between cost centers","Display costs","Create cost elements"],e:"KSS2 = Execute Actual Cost Distribution between cost centers. KSV2 = Plan Distribution. KSU2 = Actual Assessment."},a:1}
+,{cat:"co_io",fr:{q:"Dans SAP CO, la différence entre un ordre interne (KO) et un centre de coûts (KS) est :",o:["Ils sont identiques","Un ordre interne est temporaire (projet, événement ponctuel), un centre de coûts est permanent (département, service)","Un ordre collecte des recettes, un CC uniquement des charges","Un ordre est pour les investissements uniquement"],e:"Ordre interne = collecteur temporaire pour un projet ou activité ponctuelle (ex: salon, rénovation). Centre de coûts = structure permanente représentant un département ou service."},en:{q:"In SAP CO, the difference between an internal order (KO) and a cost center (KS) is:",o:["They are identical","An internal order is temporary (project, one-time event), a cost center is permanent (department, service)","An order collects revenues, a CC only costs","An order is for investments only"],e:"Internal order = temporary collector for a project or one-time activity (e.g., trade show, renovation). Cost center = permanent structure representing a department or service."},a:1}
+,{cat:"co_io",fr:{q:"Dans SAP CO, CJ01 est utilisé pour :",o:["Créer un ordre interne","Créer un projet PS (Project System) avec structure WBS","Créer un centre de coûts","Exécuter le règlement des ordres"],e:"CJ01 = Créer un projet dans SAP PS (Project System) avec la structure WBS (Work Breakdown Structure). CJ20N = Modifier/afficher la structure du projet."},en:{q:"In SAP CO, CJ01 is used to:",o:["Create an internal order","Create a PS project with WBS structure","Create a cost center","Execute order settlement"],e:"CJ01 = Create a PS Project with WBS structure. CJ20N = Change/display project structure."},a:1}
+,{cat:"co_io",fr:{q:"Dans SAP CO, qu'est-ce que le 'Périmètre analytique' (Controlling Area) ?",o:["Un rapport de coûts","L'unité organisationnelle centrale du CO, regroupant une ou plusieurs sociétés FI","Un type de centre de coûts","Un type d'ordre interne"],e:"Le périmètre analytique (Controlling Area) est l'unité org. centrale de CO. Il peut couvrir une ou plusieurs sociétés FI. Il détermine la monnaie de contrôle de gestion et les paramètres CO."},en:{q:"In SAP CO, what is the 'Controlling Area'?",o:["A cost report","The central CO organizational unit, grouping one or more FI company codes","A type of cost center","A type of internal order"],e:"The Controlling Area is the central org. unit of CO. It can cover one or more FI company codes. It determines the controlling currency and CO parameters."},a:1}
+
+// ══════════════════════════════════════════════════════════════════
+// MODULE PP – PRODUCTION PLANNING (NOUVEAU MODULE COMPLET)
+// ══════════════════════════════════════════════════════════════════
+,{cat:"pp_order",fr:{q:"CS01 dans SAP PP est utilisé pour :",o:["Créer un ordre de fabrication","Créer une nomenclature (Bill of Materials - BOM)","Créer une gamme opératoire","Afficher le stock"],e:"CS01 = Créer une nomenclature (Bill of Materials). CS02 = Modifier. CS03 = Afficher. La nomenclature liste les composants nécessaires pour fabriquer un article."},en:{q:"CS01 in SAP PP is used to:",o:["Create a production order","Create a Bill of Materials (BOM)","Create a routing","Display stock"],e:"CS01 = Create a Bill of Materials (BOM). CS02 = Change. CS03 = Display. The BOM lists the components needed to manufacture an item."},a:1}
+,{cat:"pp_order",fr:{q:"CA01 dans SAP PP est utilisé pour :",o:["Créer une nomenclature","Créer une gamme opératoire (Routing)","Créer un ordre de fabrication","Exécuter le MRP"],e:"CA01 = Créer une gamme opératoire (Routing). CA02 = Modifier. CA03 = Afficher. La gamme définit les opérations de fabrication, les postes de charge et les temps."},en:{q:"CA01 in SAP PP is used to:",o:["Create a BOM","Create a routing","Create a production order","Run MRP"],e:"CA01 = Create a Routing. CA02 = Change. CA03 = Display. The routing defines manufacturing operations, work centers, and times."},a:1}
+,{cat:"pp_order",fr:{q:"CO01 dans SAP PP est utilisé pour :",o:["Créer une nomenclature","Créer une gamme","Créer un ordre de fabrication (Production Order)","Exécuter le MRP"],e:"CO01 = Créer un ordre de fabrication (Production Order). CO02 = Modifier. CO03 = Afficher. CO11N = Confirmation des opérations (pointage)."},en:{q:"CO01 in SAP PP is used to:",o:["Create a BOM","Create a routing","Create a production order","Run MRP"],e:"CO01 = Create a Production Order. CO02 = Change. CO03 = Display. CO11N = Operation confirmation."},a:2}
+,{cat:"pp_order",fr:{q:"MD01 dans SAP PP est utilisé pour :",o:["Créer un ordre de fabrication","Exécuter le calcul des besoins (MRP - Material Requirements Planning)","Afficher le stock","Créer une nomenclature"],e:"MD01 = Lancer le calcul des besoins MRP (Material Requirements Planning) pour une division. MD02 = MRP pour un seul article. MD04 = Afficher la liste des besoins/stocks (MRP list)."},en:{q:"MD01 in SAP PP is used to:",o:["Create a production order","Run Material Requirements Planning (MRP)","Display stock","Create a BOM"],e:"MD01 = Run MRP for a plant. MD02 = Single-item MRP. MD04 = Display stock/requirements list (MRP list)."},a:1}
+,{cat:"pp_order",fr:{q:"MD04 dans SAP PP est utilisé pour :",o:["Créer un ordre de fabrication","Exécuter le MRP","Afficher la liste des besoins/stocks (Stock/Requirements List)","Créer une nomenclature"],e:"MD04 = Stock/Requirements List (Liste besoins/stocks). Affiche en temps réel les stocks, commandes d'achat, ordres de fabrication, besoins planifiés pour un article donné."},en:{q:"MD04 in SAP PP is used to:",o:["Create a production order","Run MRP","Display the stock/requirements list","Create a BOM"],e:"MD04 = Stock/Requirements List. Displays real-time stock, purchase orders, production orders, planned requirements for a given material."},a:2}
+,{cat:"pp_mrp",fr:{q:"Dans SAP PP, MD61 est utilisé pour :",o:["Exécuter le MRP","Saisir le programme directeur de production (SOP/Demand Planning)","Créer un ordre de fabrication","Afficher les besoins"],e:"MD61 = Saisir les prévisions de demande / programme directeur (Demand Planning / Sales & Operations Planning). Les prévisions alimentent le MRP pour calculer les besoins futurs."},en:{q:"In SAP PP, MD61 is used to:",o:["Run MRP","Enter the demand program (SOP/Demand Planning)","Create a production order","Display requirements"],e:"MD61 = Enter Demand Planning / Sales & Operations Planning forecasts. Forecasts feed MRP to calculate future requirements."},a:1}
+,{cat:"pp_mrp",fr:{q:"Dans SAP PP, la différence entre un 'Ordre planifié' (Planned Order) et un 'Ordre de fabrication' (Production Order) est :",o:["Ils sont identiques","L'ordre planifié est généré automatiquement par le MRP, l'ordre de fabrication est confirmé et libéré pour l'exécution","L'ordre planifié est pour les achats, l'ordre de fabrication pour la production","L'ordre planifié est manuel, l'ordre de fabrication est automatique"],e:"Ordre planifié (MD04/MF60) = proposé par le MRP, modifiable facilement. Ordre de fabrication (CO01) = confirmé, libéré, déclenche les réservations et la gestion des coûts."},en:{q:"In SAP PP, the difference between a 'Planned Order' and a 'Production Order' is:",o:["They are identical","A planned order is auto-generated by MRP; a production order is confirmed and released for execution","A planned order is for purchasing, a production order for manufacturing","A planned order is manual, a production order is automatic"],e:"Planned Order (MD04/MF60) = proposed by MRP, easily changeable. Production Order (CO01) = confirmed, released, triggers reservations and cost management."},a:1}
+,{cat:"pp_mrp",fr:{q:"CO11N dans SAP PP est utilisé pour :",o:["Créer un ordre de fabrication","Confirmation d'opération de production (temps, quantités, activités)","Exécuter le MRP","Créer une nomenclature"],e:"CO11N = Confirmation d'opération (Operation Confirmation) : saisir les temps réels, quantités produites, rebuts, activités. C'est l'équivalent PP de IW41 en PM."},en:{q:"CO11N in SAP PP is used to:",o:["Create a production order","Production operation confirmation (time, quantities, activities)","Run MRP","Create a BOM"],e:"CO11N = Operation Confirmation: record actual times, produced quantities, scrap, activities. This is the PP equivalent of IW41 in PM."},a:1}
+,{cat:"pp_mrp",fr:{q:"Dans SAP PP, KO88 est utilisé pour :",o:["Créer un ordre de fabrication","Exécuter le MRP","Régler l'ordre de fabrication (transférer les coûts vers le stock ou compte d'écarts)","Afficher les nomenclatures"],e:"KO88 = Règlement des ordres de fabrication (Order Settlement) : transfère les coûts réels de l'ordre vers le stock produit fini ou vers des comptes d'écarts. S'effectue après TECO de l'ordre."},en:{q:"In SAP PP, KO88 is used to:",o:["Create a production order","Run MRP","Settle the production order (transfer costs to stock or variance accounts)","Display BOMs"],e:"KO88 = Production Order Settlement: transfers actual order costs to finished goods stock or variance accounts. Done after order technical completion (TECO)."},a:2}
+,{cat:"pp_order",fr:{q:"CS11 dans SAP PP est utilisé pour :",o:["Créer une nomenclature","Afficher la nomenclature à un niveau","Afficher la nomenclature développée (multi-niveaux)","Exécuter le MRP"],e:"CS11 = Nomenclature développée multi-niveaux (BOM Explosion - Multi-Level). Affiche tous les composants à tous les niveaux. CS12 = Condensé. CS13 = Récapitulatif."},en:{q:"CS11 in SAP PP is used to:",o:["Create a BOM","Display single-level BOM","Display multi-level BOM (BOM explosion)","Run MRP"],e:"CS11 = Multi-Level BOM Explosion. Displays all components at all levels. CS12 = Condensed. CS13 = Summarized."},a:2}
+,{cat:"pp_mrp",fr:{q:"Dans SAP PP, COOIS est utilisé pour :",o:["Créer des ordres de fabrication","Afficher la liste des ordres de fabrication avec sélection multicritères","Exécuter le MRP","Créer des gammes"],e:"COOIS = Liste des ordres de production (Production Order Information System). Vue d'ensemble avec filtres sur statut, dates, articles, divisions. Équivalent PP de IW38/IW39 en PM."},en:{q:"In SAP PP, COOIS is used to:",o:["Create production orders","Display production order list with multi-criteria selection","Run MRP","Create routings"],e:"COOIS = Production Order Information System. Overview with filters on status, dates, materials, plants. PP equivalent of IW38/IW39 in PM."},a:1}
+
+// ══════════════════════════════════════════════════════════════════
+// MODULE PM – COMPLEMENT (KPIs, Config, Avancé)
+// ══════════════════════════════════════════════════════════════════
+,{cat:"pm_order",fr:{q:"Dans SAP PM, IP24 est utilisé pour :",o:["Créer un plan de maintenance","Programmer les plans","Afficher l'aperçu de la programmation (planning préventif à venir)","Générer automatiquement les ordres"],e:"IP24 = Aperçu de la programmation (Scheduling Overview) : affiche les prochaines échéances des plans de maintenance. Permet d'anticiper les interventions préventives."},en:{q:"In SAP PM, IP24 is used to:",o:["Create a maintenance plan","Schedule plans","Display scheduling overview (upcoming preventive maintenance)","Automatically generate orders"],e:"IP24 = Scheduling Overview: displays upcoming due dates for maintenance plans. Allows anticipating preventive interventions."},a:2}
+,{cat:"pm_order",fr:{q:"Dans SAP PM, IW37N est utilisé pour :",o:["Créer un ordre de maintenance","Afficher la liste des ordres avec variantes de sélection personnalisées","Confirmer les heures","Clôturer un ordre"],e:"IW37N = Liste des ordres de maintenance avec variantes de sélection personnalisées. Très utilisé par les techniciens pour afficher uniquement leurs ordres."},en:{q:"In SAP PM, IW37N is used to:",o:["Create a maintenance order","Display order list with custom selection variants","Confirm hours","Close an order"],e:"IW37N = Maintenance order list with custom selection variants. Widely used by technicians to display only their orders."},a:1}
+,{cat:"pm_notif",fr:{q:"Dans SAP PM, IH01 est utilisé pour :",o:["Créer un poste technique","Afficher la structure hiérarchique des postes techniques et équipements","Modifier un équipement","Créer une gamme de maintenance"],e:"IH01 = Afficher la structure hiérarchique des objets techniques (postes techniques + équipements installés). Vue arborescente de toute l'installation."},en:{q:"In SAP PM, IH01 is used to:",o:["Create a functional location","Display the hierarchical structure of functional locations and equipment","Change equipment","Create a task list"],e:"IH01 = Display hierarchical structure of technical objects (functional locations + installed equipment). Tree view of the entire installation."},a:1}
+,{cat:"pm_order",fr:{q:"Dans SAP PM, les types de maintenance sont :",o:["Corrective, Préventive, Prédictive, Améliorative","Urgente, Planifiée, Externe","Mécanique, Électrique, Instrumentation","Niveau 1, Niveau 2, Niveau 3"],e:"4 types principaux : Corrective (après panne), Préventive systématique (planifiée), Préventive conditionnelle (basée sur mesures/état), Prédictive (anticipation via tendances). + Améliorative (fiabilisation)."},en:{q:"In SAP PM, the maintenance types are:",o:["Corrective, Preventive, Predictive, Improvement","Urgent, Planned, External","Mechanical, Electrical, Instrumentation","Level 1, Level 2, Level 3"],e:"4 main types: Corrective (after failure), Systematic preventive (scheduled), Condition-based preventive (based on measurements), Predictive (trend analysis). + Improvement (reliability)."},a:0}
+,{cat:"pm_order",fr:{q:"Dans SAP PM, MCI7 est utilisé pour :",o:["Créer des ordres de maintenance","Analyse des coûts de maintenance par poste technique","Analyse des pannes par équipement","Créer des plans préventifs"],e:"MCI7 = Analyse des coûts de maintenance par poste technique (Cost Analysis for Functional Locations). MCJB = par équipement/pannes. MCI5 = analyse générale équipements."},en:{q:"In SAP PM, MCI7 is used to:",o:["Create maintenance orders","Maintenance cost analysis by functional location","Equipment failure analysis","Create preventive plans"],e:"MCI7 = Maintenance Cost Analysis by Functional Location. MCJB = by equipment/failures. MCI5 = general equipment analysis."},a:1}
+
+
+
+];
+
+// ══════════════════════════════════════════════════════════════════════════════
+// TRADUCTIONS UI
+// ══════════════════════════════════════════════════════════════════════════════
+const T={
+  fr:{title:"SAP Boost — Choisissez votre Module",sub:"30 questions aléatoires · 30 sec · Score bonus",soon:"Bientôt",allQ:"🎯 Tout le module",prog:"Q",of:"/30",next:"Suivant →",timeout:"⏱ Temps écoulé ! ",done:"Session terminée !",pts:"points · 30 questions",ok:"Bonnes",ko:"Fausses",to:"Timeout",again:"Changer de module",replay:"Rejouer",score:"Score",streak:"Série",levels:["À renforcer","En progression","Bon niveau","Expert SAP"],msgs:["📚 Continuez à pratiquer !","💪 Pas mal ! Continuez.","👍 Très bien !","🏆 Excellent ! Vous maîtrisez ce module."]},
+  en:{title:"SAP Boost — Choose your Module",sub:"30 random questions · 30 sec · Bonus score",soon:"Coming soon",allQ:"🎯 Full module",prog:"Q",of:"/30",next:"Next →",timeout:"⏱ Time's up! ",done:"Session complete!",pts:"points · 30 questions",ok:"Correct",ko:"Wrong",to:"Timeout",again:"Change module",replay:"Replay",score:"Score",streak:"Streak",levels:["Needs work","Improving","Good level","SAP Expert"],msgs:["📚 Keep practicing!","💪 Not bad! Keep going.","👍 Well done!","🏆 Excellent! You mastered this module."]}
+};
+
+// ══════════════════════════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════════════════════════
+let lang='fr', curMod=null, curSub=null, curCats=[], questions=[];
+let qIdx=0, score=0, streak=0, correct=0, wrong=0, tout=0, timer=null, timeLeft=30;
+let history = [];
+try{ history=JSON.parse(localStorage.getItem('sapBoostHistory')||'[]'); }catch(e){}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// LANG
+// ══════════════════════════════════════════════════════════════════════════════
+function setLang(l){
+  lang=l;
+  document.getElementById('btn-fr').className='lb'+(l==='fr'?' active':'');
+  document.getElementById('btn-en').className='lb'+(l==='en'?' active':'');
+  document.getElementById('t-title').textContent=T[l].title;
+  document.getElementById('t-sub').textContent=T[l].sub;
+  document.getElementById('l-score').textContent=T[l].score;
+  document.getElementById('l-streak').textContent=T[l].streak;
+  renderModules();
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ÉCRAN 1 – MODULES
+// ══════════════════════════════════════════════════════════════════════════════
+function renderModules(){
+  const grid=document.getElementById('mod-grid');
+  grid.innerHTML='';
+  Object.entries(STRUCTURE).forEach(([key,mod])=>{
+    const allCats = mod.subs ? Object.values(mod.subs).flatMap(s=>s.cats) : [];
+    const cnt = BANK.filter(q=>allCats.includes(q.cat)).length;
+    const div=document.createElement('div');
+    div.className='mod-card'+(mod.soon?' locked':'');
+    div.innerHTML=`
+      <div class="mod-ico">${mod.ico}</div>
+      <div class="mod-name">${mod[lang]?mod[lang].name:mod.fr.name}</div>
+      <div class="mod-cnt">${mod.soon?'<span class="coming">'+T[lang].soon+'</span>':cnt+' questions'}</div>
+    `;
+    if(!mod.soon) div.onclick=()=>goSubs(key);
+    grid.appendChild(div);
+  });
+}
+
+function goSubs(modKey){
+  curMod=modKey;
+  const mod=STRUCTURE[modKey];
+  document.getElementById('bc-mod').textContent=mod[lang]?mod[lang].name:mod.fr.name;
+  document.getElementById('bc-mod2').textContent=mod[lang]?mod[lang].name:mod.fr.name;
+  document.getElementById('sub-title').textContent=mod[lang]?mod[lang].name:mod.fr.name;
+  document.getElementById('sub-desc').textContent=mod[lang]?mod[lang].desc:mod.fr.desc;
+  const allCats=Object.values(mod.subs).flatMap(s=>s.cats);
+  const totalCnt=BANK.filter(q=>allCats.includes(q.cat)).length;
+  document.getElementById('btn-all-sub').textContent=T[lang].allQ+' ('+totalCnt+' questions)';
+  const grid=document.getElementById('sub-grid');
+  grid.innerHTML='';
+  Object.entries(mod.subs).forEach(([key,sub])=>{
+    const cnt=BANK.filter(q=>sub.cats.includes(q.cat)).length;
+    const div=document.createElement('div');
+    div.className='sub-card';
+    div.innerHTML=`
+      <div class="sub-ico">${sub.ico}</div>
+      <div class="sub-name">${sub[lang]?sub[lang].name:sub.fr.name}</div>
+      <div class="sub-desc">${sub[lang]?sub[lang].desc:sub.fr.desc}</div>
+      <div class="sub-cnt">${cnt} questions disponibles</div>
+    `;
+    div.onclick=()=>startSub(key, sub.cats, sub[lang]?sub[lang].name:sub.fr.name);
+    grid.appendChild(div);
+  });
+  document.getElementById('sc-modules').style.display='none';
+  document.getElementById('sc-sub').style.display='block';
+}
+
+function startAll(){
+  const mod=STRUCTURE[curMod];
+  const allCats=Object.values(mod.subs).flatMap(s=>s.cats);
+  const name=mod[lang]?mod[lang].name:mod.fr.name;
+  startSub('all', allCats, name);
+}
+
+function startSub(key, cats, name){
+  curSub={key,cats,name};
+  beginQuiz(cats, name);
+}
+
+function goModules(){
+  document.getElementById('sc-modules').style.display='block';
+  document.getElementById('sc-sub').style.display='none';
+  document.getElementById('sc-quiz').style.display='none';
+  document.getElementById('sc-end').style.display='none';
+}
+
+function goSub(){
+  document.getElementById('sc-sub').style.display='block';
+  document.getElementById('sc-quiz').style.display='none';
+  document.getElementById('sc-end').style.display='none';
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// QUIZ
+// ══════════════════════════════════════════════════════════════════════════════
+function shuffle(a){return [...a].sort(()=>Math.random()-0.5)}
+
+function beginQuiz(cats, subName){
+  const pool=BANK.filter(q=>cats.includes(q.cat));
+  questions=shuffle(pool).slice(0,Math.min(30,pool.length));
+  qIdx=0; score=0; streak=0; correct=0; wrong=0; tout=0;
+  document.getElementById('s-score').textContent='0';
+  document.getElementById('s-streak').textContent='0';
+  document.getElementById('s-timer').textContent='30';
+  document.getElementById('bc-sub').textContent=subName;
+  document.getElementById('sc-sub').style.display='none';
+  document.getElementById('sc-end').style.display='none';
+  document.getElementById('sc-quiz').style.display='block';
+  renderQ();
+}
+
+function renderQ(){
+  const q=questions[qIdx], t=T[lang];
+  const total=Math.min(questions.length,30);
+  document.getElementById('prog').textContent=t.prog+' '+(qIdx+1)+t.of.replace('30',total);
+  const mod=STRUCTURE[curMod];
+  const b=document.getElementById('q-badge');
+  b.textContent=mod[lang]?mod[lang].name:mod.fr.name;
+  b.style.background=mod.bg; b.style.color=mod.color;
+  document.getElementById('q-num').textContent='Q'+(qIdx+1);
+  document.getElementById('q-text').textContent=q[lang].q;
+  document.getElementById('exp').style.display='none';
+  document.getElementById('btn-next').style.display='none';
+  document.getElementById('btn-next').textContent=t.next;
+  const opts=document.getElementById('opts'); opts.innerHTML='';
+  q[lang].o.forEach((o,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt'; btn.textContent=o; btn.onclick=()=>answer(i);
+    opts.appendChild(btn);
+  });
+  startTimer();
+}
+
+function startTimer(){
+  clearInterval(timer); timeLeft=30; updateBar();
+  timer=setInterval(()=>{
+    timeLeft--;
+    document.getElementById('s-timer').textContent=timeLeft;
+    updateBar();
+    if(timeLeft<=0){clearInterval(timer);onTimeout();}
+  },1000);
+}
+
+function updateBar(){
+  const f=document.getElementById('tfill');
+  f.style.width=Math.round((timeLeft/30)*100)+'%';
+  f.className='tf'+(timeLeft<=10?' danger':timeLeft<=20?' warn':'');
+}
+
+function answer(idx){
+  clearInterval(timer);
+  const q=questions[qIdx];
+  document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  if(idx===q.a){document.querySelectorAll('.opt')[idx].className='opt correct';score+=10+timeLeft;streak++;correct++;}
+  else{document.querySelectorAll('.opt')[idx].className='opt wrong';document.querySelectorAll('.opt')[q.a].className='opt reveal';streak=0;wrong++;}
+  document.getElementById('s-score').textContent=score;
+  document.getElementById('s-streak').textContent=streak;
+  document.getElementById('exp').textContent=q[lang].e;
+  document.getElementById('exp').style.display='block';
+  document.getElementById('btn-next').style.display='block';
+}
+
+function onTimeout(){
+  tout++;streak=0;
+  document.getElementById('s-streak').textContent='0';
+  const q=questions[qIdx];
+  document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  document.querySelectorAll('.opt')[q.a].className='opt reveal';
+  document.getElementById('exp').textContent=T[lang].timeout+q[lang].e;
+  document.getElementById('exp').style.display='block';
+  document.getElementById('btn-next').style.display='block';
+}
+
+function nextQ(){qIdx++;if(qIdx>=questions.length||qIdx>=30){showEnd();return;}renderQ();}
+
+function showEnd(){
+  const t=T[lang], total=Math.min(questions.length,30);
+  document.getElementById('sc-quiz').style.display='none';
+  document.getElementById('sc-end').style.display='block';
+  document.getElementById('t-done').textContent=t.done;
+  document.getElementById('end-score').textContent=score;
+  document.getElementById('t-pts').textContent=score+' '+t.pts.replace('30',total);
+  document.getElementById('t-ok').textContent=t.ok;document.getElementById('t-ko').textContent=t.ko;document.getElementById('t-to').textContent=t.to;
+  document.getElementById('r-ok').textContent=correct;document.getElementById('r-ko').textContent=wrong;document.getElementById('r-to').textContent=tout;
+  document.getElementById('btn-again').textContent=t.again;document.getElementById('btn-replay').textContent=t.replay;
+  const pct=Math.round((correct/total)*100);
+  const li=pct>=90?3:pct>=70?2:pct>=50?1:0;
+  const badge=document.getElementById('end-badge');
+  const bgs=['#FDEDEC','#FEF0E0','#E6F1FB','#E6F4EA'],cols=['#922B21','#C05E00','#0C447C','#1E7C3A'];
+  badge.textContent=t.levels[li];badge.style.background=bgs[li];badge.style.color=cols[li];
+  document.getElementById('end-msg').textContent=t.msgs[li];
+  const d=new Date();
+  const entry={date:d.toLocaleDateString(),mod:curMod,sub:curSub?curSub.name:'',score,correct,total,pct};
+  history.unshift(entry);if(history.length>15)history=history.slice(0,15);
+  try{localStorage.setItem('sapBoostHistory',JSON.stringify(history));}catch(e){}
+  renderHistory();
+}
+
+function renderHistory(){
+  const div=document.getElementById('history');
+  if(!history.length){div.style.display='none';return;}
+  div.style.display='block';
+  div.innerHTML='<div style="font-size:11px;font-weight:700;color:#0D2D5E;margin-bottom:6px">📊 Historique</div>';
+  history.slice(0,8).forEach(h=>{
+    const row=document.createElement('div');
+    row.className='hist-row';
+    const col=h.pct>=70?'#27AE60':h.pct>=50?'#E07B00':'#C0392B';
+    row.innerHTML=`<span>${h.date}</span><span style="color:#888">${h.mod||''} ${h.sub?'· '+h.sub:''}</span><span>${h.correct}/${h.total}</span><span style="color:${col};font-weight:700">${h.pct}%</span>`;
+    div.appendChild(row);
+  });
+}
+
+function replayQuiz(){if(curSub)beginQuiz(curSub.cats,curSub.name);}
+
+// INIT
+renderModules();
+</script>
+</body>
+</html>
